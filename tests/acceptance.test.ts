@@ -28,3 +28,18 @@ test('relay brief was spoken to Bravo', () =>
 test('correct spoken answer', () =>
   expect(s.spoken.at(-1)!.text).toBe('सेक्टर 3 में 5 लोग, 2 क्रिटिकल, सबसे पुरानी रिक्वेस्ट 22 मिनट की।'))
 test('every spoken reply < 20 words', () => s.spoken.forEach(x => expect(wordCount(x.text)).toBeLessThan(20)))
+
+const familyId = s.reports.find(r => r.channel === 'family')!.id
+const fm = s.matches.filter(m => m.familyReportId === familyId)
+test('family search returns 3 candidates, best first', () => {
+  expect(fm).toHaveLength(3)
+  expect(fm.map(m => m.score)).toEqual([...fm.map(m => m.score)].sort((a, b) => b - a))
+  expect(fm[0].score).toBeGreaterThanOrEqual(3)
+  expect(fm[0].reasons.length).toBeGreaterThan(0)
+  expect(s.reports.find(r => r.id === fm[0].reportId)!.transcript).toContain('hari saree')
+})
+test('second temple pin is the separate GREEN rescued 1-person record', () => {
+  const t = s.requests.filter(r => r.landmarkId === 'temple')
+  expect(t).toHaveLength(2)
+  expect(t.filter(r => r.reportIds.length === 1)[0]).toMatchObject({ triage: 'GREEN', status: 'rescued', people: 1 })
+})

@@ -22,7 +22,7 @@
         "team": null,
         "deceased": 0,
         "empty": false,
-        "person": null,
+        "person": { "age_band": "elderly", "gender": "f", "clothing": [] },
         "destination": null
       }
     }
@@ -82,7 +82,7 @@
         "team": "Bravo",
         "deceased": 0,
         "empty": false,
-        "person": null,
+        "person": { "age_band": "adult", "gender": "f", "clothing": ["red"] },
         "destination": null
       }
     }
