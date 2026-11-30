@@ -1,0 +1,27 @@
+/* Sanket HUD tokens. Mockup: Design canvas "Option B: surveillance HUD". */
+:root {
+  --void: #05080a;
+  --panel: #0a0f12;
+  --panel-2: #070b0e;
+  --edge: #22323a;
+  --cyan: #6cc7e8;
+  --white: #e8eef0;
+  --dim: #8fa3ac;
+  --faint: #5e727b;
+  --red: #ff3b4a;
+  --redbar: #d9142a;
+  --yellow: #f5c518;
+  --green: #2bd47d;
+  --grey: #9aa7ad;
+
+  --font-ui: 'Jost', 'Anek Devanagari Variable', 'Anek Malayalam Variable', 'Anek Bangla Variable', system-ui, sans-serif;
+  --font-mono: 'Share Tech Mono', ui-monospace, monospace;
+  --font-native: 'Anek Devanagari Variable', 'Anek Malayalam Variable', 'Anek Bangla Variable', 'Jost', sans-serif;
+
+  --step--1: 0.8rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.5625rem;
+  --step-3: 1.875rem;
+  --step-4: 2.4375rem;
+}

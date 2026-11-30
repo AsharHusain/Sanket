@@ -1,12 +1,35 @@
 import landmarks from '../../data/landmarks.json'
 import type { Alert, Lang, Landmark, Report, Request, SectorId, Triage } from '../lib/types'
 
+/** HUD colours on the dark map; BLACK (deceased) renders as dashed white. */
 export const TRIAGE_COLOUR: Record<Triage, string> = {
-  RED: '#d32f2f',
-  YELLOW: '#f9a825',
-  GREEN: '#2e7d32',
-  BLACK: '#212121',
-  GREY: '#9e9e9e',
+  RED: '#ff3b4a',
+  YELLOW: '#f5c518',
+  GREEN: '#2bd47d',
+  BLACK: '#e8eef0',
+  GREY: '#9aa7ad',
+}
+
+export const TRIAGE_LABEL: Record<Triage, string> = {
+  RED: 'Life at risk',
+  YELLOW: 'Trapped, stable',
+  GREEN: 'Safe or rescued',
+  BLACK: 'Deceased',
+  GREY: 'Unverified',
+}
+
+export const STATUS_LABEL: Record<Request['status'], string> = {
+  open: 'Open',
+  assigned: 'Team assigned',
+  rescue_pending: 'Rescue pending',
+  rescued: 'Rescued',
+}
+
+export const LANG_CODE: Record<Lang, string> = { hi: 'HI', ml: 'ML', bn: 'BN', en: 'EN' }
+
+/** 24h wall clock for HUD readouts, e.g. 19:42:07. */
+export function clock(ms: number): string {
+  return new Date(ms).toTimeString().slice(0, 8)
 }
 
 export const LANG_NAME: Record<Lang, string> = {

@@ -154,3 +154,14 @@ test('different-count rescued radio on rescue_pending → count_mismatch, still 
   expect(s.requests).toHaveLength(1); expect(s.requests[0].status).toBe('rescue_pending')
   expect(s.alerts.filter(a => a.kind === 'count_mismatch')).toHaveLength(1)
 })
+
+test('a low-confidence "galat" from the same caller still corrects their request', () => {
+  const s0 = initialState([], 1_800_000_000_000)
+  const first = rep('victim', { language: 'hi', people: 2, landmark: 'मंदिर', relation: 'near', triage: 'YELLOW', confidence: 0.9 }, { sender: 'v9', transcript: 'मंदिर के पास 2 लोग फंसे हैं', at: 1_800_000_000_000 })
+  const s1 = reduce(s0, { type: 'report', report: first })
+  const fix = rep('victim', { language: 'hi', people: 4, landmark: null, triage: 'GREY', confidence: 0.3 }, { sender: 'v9', transcript: 'गलत, 4 लोग हैं।', at: 1_800_000_000_000 })
+  const s2 = reduce(s1, { type: 'report', report: fix })
+  expect(s2.requests).toHaveLength(1)
+  expect(s2.requests[0].people).toBe(4)
+  expect(s2.outbox.at(-1)?.text).toContain('4 लोग')
+})

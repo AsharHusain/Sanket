@@ -8,6 +8,9 @@ import type { Action, SeedRequest, State, Step } from '../lib/types'
 
 const delay = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 
+/** Each beat stays on screen at least this long, so the demo is watchable even with no audio. */
+export const MIN_STEP_MS = 4000
+
 async function playAudioBlob(blob: Blob): Promise<void> {
   if (typeof Audio === 'undefined' || blob.size === 0) return
   const url = URL.createObjectURL(blob)
@@ -49,6 +52,7 @@ export function useDemo(
   state: State,
 ) {
   const [running, setRunning] = useState(false)
+  const [step, setStep] = useState(0)
   const runningRef = useRef(false)
   const stateRef = useRef(state)
   stateRef.current = state
@@ -61,7 +65,10 @@ export function useDemo(
       const t0 = Date.now()
       dispatch({ type: 'reset', seed: seed as SeedRequest[], now: t0 })
       await waitForQuiet()
-      for (const step of script as Step[]) {
+      const steps = script as Step[]
+      for (const [i, step] of steps.entries()) {
+        setStep(i + 1)
+        const stepStart = Date.now()
         if ('clip' in step) {
           const { blob, hasClip } = await fetchClip(`/demo/clips/${step.clip}`)
           if (hasClip) await playAudioBlob(blob)
@@ -75,12 +82,14 @@ export function useDemo(
           else console.warn('demo: skipped', step)
           await waitForQuiet()
         }
+        await delay(Math.max(0, MIN_STEP_MS - (Date.now() - stepStart)))
       }
     } finally {
       runningRef.current = false
+      setStep(0)
       setRunning(false)
     }
   }, [dispatch, offline, waitForQuiet])
 
-  return { running, play }
+  return { running, play, step, total: (script as Step[]).length }
 }

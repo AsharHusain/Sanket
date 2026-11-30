@@ -5,7 +5,7 @@ import seed from '../demo/seed.json'
 import script from '../demo/script.json'
 import { runScript } from '../src/lib/demo'
 import type { SeedRequest, State, Step } from '../src/lib/types'
-import { LANG_NAME, mergeBadge, TRIAGE_COLOUR } from '../src/ui/labels'
+import { clock, LANG_NAME, mergeBadge, STATUS_LABEL, TRIAGE_COLOUR } from '../src/ui/labels'
 import { MapView } from '../src/ui/MapView'
 import { RightPanel } from '../src/ui/RightPanel'
 import { TopBar } from '../src/ui/TopBar'
@@ -28,8 +28,14 @@ vi.mock('react-leaflet', () => {
     Circle: passthrough('Circle'),
     CircleMarker: passthrough('CircleMarker'),
     Tooltip: passthrough('Tooltip'),
+    Marker: passthrough('Marker'),
+    Polyline: passthrough('Polyline'),
+    useMap: () => ({ panBy: () => {}, fitBounds: () => {} }),
   }
 })
+
+// Leaflet touches `window` on import; the node env has none.
+vi.mock('leaflet', () => ({ default: { divIcon: (o: object) => o } }))
 
 const NOW = 1_800_000_000_000
 const S = runScript(script as Step[], seed as SeedRequest[], NOW)
@@ -49,12 +55,14 @@ test('single report → no badge', () => {
 
 test('triage colours and language names', () => {
   expect(TRIAGE_COLOUR).toEqual({
-    RED: '#d32f2f',
-    YELLOW: '#f9a825',
-    GREEN: '#2e7d32',
-    BLACK: '#212121',
-    GREY: '#9e9e9e',
+    RED: '#ff3b4a',
+    YELLOW: '#f5c518',
+    GREEN: '#2bd47d',
+    BLACK: '#e8eef0',
+    GREY: '#9aa7ad',
   })
+  expect(STATUS_LABEL).toEqual({ open: 'Open', assigned: 'Team assigned', rescue_pending: 'Rescue pending', rescued: 'Rescued' })
+  expect(clock(new Date(2026, 10, 30, 19, 42, 7).getTime())).toBe('19:42:07')
   expect(LANG_NAME).toEqual({
     hi: 'Hindi',
     ml: 'Malayalam',
@@ -64,7 +72,8 @@ test('triage colours and language names', () => {
 })
 
 test('panel shows counter', () => {
-  expect(renderToString(<RightPanel state={S} dispatch={() => {}} />)).toContain('senders notified: 2')
+  expect(renderToString(<RightPanel state={S} dispatch={() => {}} />)).toContain('Callers told safe')
+  expect(renderToString(<RightPanel state={S} dispatch={() => {}} />)).toContain('>02<')
 })
 
 test('rescue_pending card shows Confirm rescue', () => {
@@ -116,7 +125,7 @@ test('card button rules and match/alert rendering', () => {
 
 test('transcript feed is newest first', () => {
   const html = renderToString(<RightPanel state={S} dispatch={() => {}} />)
-  const feedHtml = html.slice(html.indexOf('Transcript feed'))
+  const feedHtml = html.slice(html.indexOf('Intercept log'))
   const askIdx = feedHtml.indexOf('Sector 3 mein kitne log abhi bhi phase hain?')
   const firstIdx = feedHtml.indexOf('Paani seedhi tak aa gaya')
   expect(askIdx).toBeGreaterThan(-1)

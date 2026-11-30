@@ -23,9 +23,14 @@ export function validate(o: unknown): Extraction | null {
 }
 
 export async function extract(transcript: string, channel: Channel, language: Lang | null, call: (system: string, user: string) => Promise<unknown>): Promise<Extraction> {
-  const system = `Extract a rescue report from the ${channel} transcript. Caller language: ${language ?? 'unknown'}. Numbers in every language count equally. Keep confidence low for fragments/static. Translate the transcript into english. Keep vulnerability_note in caller language, at most 5 words. Sector must only be set if spoken aloud. Set empty=true for a report that says nobody is there. Clothing must be lowercase English tokens. Keep the speaker's spoken landmark. Return every required field in the report schema.`;
+  const system = `Extract a rescue report from the ${channel} transcript. Caller language: ${language ?? 'unknown'}. Numbers in every language count equally. Keep confidence low for fragments/static. Translate the transcript into english. Keep vulnerability_note in caller language, at most 5 words. Sector must only be set if spoken aloud. Set empty=true for a report that says nobody is there. Clothing must be lowercase English tokens. If the place is one of the known landmarks listed below, set landmark to that landmark's English name exactly (e.g. temple, school); otherwise give just the place noun, without relation words. Set team to the rescue call sign (Alpha, Bravo, Charlie) when the speaker names one. Fill person whenever a specific individual is described (age_band, gender, clothing tokens such as green, saree). For rescue-team radio: status is rescued when people were taken out, evacuated or sent somewhere (e.g. 'nikal liye', 'bacha liya', 'hospital bheji'), with triage GREEN and destination set to where they were taken; a person found but not yet out (e.g. 'ek aadmi mila') is status open, triage YELLOW. triage is never null: RED life at risk, YELLOW trapped but stable, GREEN rescued or safe, BLACK deceased, GREY only for unclear audio. Confidence: 0.8–1 when the count and the place are clearly stated, 0.5–0.7 when one is missing, below 0.4 only for static or fragments. Return every required field in the report schema.`;
   for (let attempt = 0; attempt < 2; attempt++) {
-    try { const result = validate(await call(system, transcript)); if (result) return result; } catch { /* retry once */ }
+    try {
+      const raw = await call(system, transcript)
+      const result = validate(raw)
+      if (result) return result
+      console.warn(`extract: attempt ${attempt + 1} returned an invalid report`, JSON.stringify(raw)?.slice(0, 300))
+    } catch (e) { console.warn(`extract: attempt ${attempt + 1} failed:`, e instanceof Error ? e.message.slice(0, 300) : e) }
   }
-  return greyExtraction(transcript);
+  return { ...greyExtraction(transcript), language }; // keep the STT language so replies stay in the caller's tongue
 }

@@ -25,3 +25,10 @@ describe('extract', () => {
     expect(call).toHaveBeenCalledTimes(1);
   });
 });
+
+it('grey fallback keeps the caller language from speech-to-text', async () => {
+  const call = async () => { throw new Error('down') }
+  const x = await extract('madad', 'victim', 'hi', call)
+  expect(x.triage).toBe('GREY')
+  expect(x.language).toBe('hi')
+})
