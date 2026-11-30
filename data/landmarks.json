@@ -1,0 +1,304 @@
+[
+ {
+  "id": "temple",
+  "sector": 1,
+  "lat": 9.325,
+  "lng": 76.62,
+  "names": {
+   "hi": "मंदिर",
+   "ml": "അമ്പലം",
+   "bn": "মন্দির",
+   "en": "temple"
+  },
+  "aliases": [
+   "mandir",
+   "mandhir",
+   "ambalam",
+   "ambalathinte",
+   "ambalathil",
+   "temple",
+   "मंदिर",
+   "അമ്പലം"
+  ]
+ },
+ {
+  "id": "school",
+  "sector": 2,
+  "lat": 9.324,
+  "lng": 76.602,
+  "names": {
+   "hi": "स्कूल",
+   "ml": "സ്കൂൾ",
+   "bn": "স্কুল",
+   "en": "school"
+  },
+  "aliases": [
+   "school",
+   "palli koodam",
+   "pallikoodam",
+   "स्कूल",
+   "സ്കൂൾ"
+  ]
+ },
+ {
+  "id": "church",
+  "sector": 2,
+  "lat": 9.328,
+  "lng": 76.605,
+  "names": {
+   "hi": "चर्च",
+   "ml": "പള്ളി",
+   "bn": "গির্জা",
+   "en": "church"
+  },
+  "aliases": [
+   "palli",
+   "church",
+   "പള്ളി"
+  ]
+ },
+ {
+  "id": "bridge",
+  "sector": 3,
+  "lat": 9.31,
+  "lng": 76.604,
+  "names": {
+   "hi": "पुल",
+   "ml": "പാലം",
+   "bn": "সেতু",
+   "en": "bridge"
+  },
+  "aliases": [
+   "bridge",
+   "paalam",
+   "palam",
+   "pul",
+   "पुल",
+   "പാലം",
+   "সেতু"
+  ]
+ },
+ {
+  "id": "market",
+  "sector": 3,
+  "lat": 9.307,
+  "lng": 76.6,
+  "names": {
+   "hi": "बाज़ार",
+   "ml": "ചന്ത",
+   "bn": "বাজার",
+   "en": "market"
+  },
+  "aliases": [
+   "market",
+   "mandi",
+   "sabzi mandi",
+   "chantha",
+   "bazaar",
+   "bazar",
+   "बाज़ार",
+   "ചന്ത",
+   "বাজার"
+  ]
+ },
+ {
+  "id": "ration_shop",
+  "sector": 1,
+  "lat": 9.321,
+  "lng": 76.616,
+  "names": {
+   "hi": "राशन की दुकान",
+   "ml": "റേഷൻ കട",
+   "bn": "রেশন দোকান",
+   "en": "ration shop"
+  },
+  "aliases": [
+   "ration shop",
+   "ration kada",
+   "ration dukan",
+   "राशन की दुकान",
+   "റേഷൻ കട",
+   "রেশন দোকান"
+  ]
+ },
+ {
+  "id": "bus_stand",
+  "sector": 4,
+  "lat": 9.312,
+  "lng": 76.622,
+  "names": {
+   "hi": "बस स्टैंड",
+   "ml": "ബസ് സ്റ്റാൻഡ്",
+   "bn": "বাস স্ট্যান্ড",
+   "en": "bus stand"
+  },
+  "aliases": [
+   "bus stand",
+   "bus stop",
+   "बस स्टैंड",
+   "ബസ് സ്റ്റാൻഡ്",
+   "বাস স্ট্যান্ড"
+  ]
+ },
+ {
+  "id": "post_office",
+  "sector": 2,
+  "lat": 9.32,
+  "lng": 76.607,
+  "names": {
+   "hi": "डाकघर",
+   "ml": "പോസ്റ്റ് ഓഫീസ്",
+   "bn": "ডাকঘর",
+   "en": "post office"
+  },
+  "aliases": [
+   "post office",
+   "postofis",
+   "dakghar",
+   "डाकघर",
+   "പോസ്റ്റ് ഓഫീസ്",
+   "ডাকঘর"
+  ]
+ },
+ {
+  "id": "panchayat_office",
+  "sector": 1,
+  "lat": 9.329,
+  "lng": 76.614,
+  "names": {
+   "hi": "पंचायत कार्यालय",
+   "ml": "പഞ്ചായത്ത് ഓഫീസ്",
+   "bn": "পঞ্চায়েত অফিস",
+   "en": "panchayat office"
+  },
+  "aliases": [
+   "panchayat office",
+   "panchayat",
+   "पंचायत",
+   "പഞ്ചായത്ത്",
+   "পঞ্চায়েত"
+  ]
+ },
+ {
+  "id": "health_centre",
+  "sector": 4,
+  "lat": 9.306,
+  "lng": 76.615,
+  "names": {
+   "hi": "स्वास्थ्य केंद्र",
+   "ml": "ആരോഗ്യ കേന്ദ്രം",
+   "bn": "স্বাস্থ্যকেন্দ্র",
+   "en": "health centre"
+  },
+  "aliases": [
+   "health centre",
+   "health center",
+   "hospital",
+   "arogya kendram",
+   "स्वास्थ्य केंद्र",
+   "ആരോഗ്യ കേന്ദ്രം",
+   "স্বাস্থ্যকেন্দ্র"
+  ]
+ },
+ {
+  "id": "ferry_ghat",
+  "sector": 3,
+  "lat": 9.315,
+  "lng": 76.599,
+  "names": {
+   "hi": "नाव घाट",
+   "ml": "കടവ്",
+   "bn": "খেয়াঘাট",
+   "en": "ferry ghat"
+  },
+  "aliases": [
+   "ferry ghat",
+   "ferry",
+   "kadavu",
+   "naav ghat",
+   "नाव घाट",
+   "കടവ്",
+   "খেয়াঘাট"
+  ]
+ },
+ {
+  "id": "mosque",
+  "sector": 4,
+  "lat": 9.309,
+  "lng": 76.623,
+  "names": {
+   "hi": "मस्जिद",
+   "ml": "മസ്ജിദ്",
+   "bn": "মসজিদ",
+   "en": "mosque"
+  },
+  "aliases": [
+   "mosque",
+   "masjid",
+   "juma masjid",
+   "मस्जिद",
+   "മസ്ജിദ്",
+   "মসজিদ"
+  ]
+ },
+ {
+  "id": "library",
+  "sector": 1,
+  "lat": 9.33,
+  "lng": 76.624,
+  "names": {
+   "hi": "पुस्तकालय",
+   "ml": "ഗ്രന്ഥശാല",
+   "bn": "গ্রন্থাগার",
+   "en": "library"
+  },
+  "aliases": [
+   "library",
+   "granthashala",
+   "pustakalaya",
+   "पुस्तकालय",
+   "ഗ്രന്ഥശാല",
+   "গ্রন্থাগার"
+  ]
+ },
+ {
+  "id": "water_tank",
+  "sector": 2,
+  "lat": 9.33,
+  "lng": 76.6,
+  "names": {
+   "hi": "पानी की टंकी",
+   "ml": "വാട്ടർ ടാങ്ക്",
+   "bn": "জলের ট্যাঙ্ক",
+   "en": "water tank"
+  },
+  "aliases": [
+   "water tank",
+   "tank",
+   "paani ki tanki",
+   "पानी की टंकी",
+   "വാട്ടർ ടാങ്ക്",
+   "জলের ট্যাঙ্ক"
+  ]
+ },
+ {
+  "id": "rice_mill",
+  "sector": 4,
+  "lat": 9.306,
+  "lng": 76.623,
+  "names": {
+   "hi": "चावल मिल",
+   "ml": "അരി മില്ല്",
+   "bn": "চালকল",
+   "en": "rice mill"
+  },
+  "aliases": [
+   "rice mill",
+   "ari mill",
+   "chawal mill",
+   "चावल मिल",
+   "അരി മില്ല്",
+   "চালকল"
+  ]
+ }
+]

@@ -1,0 +1,20 @@
+[
+ {
+  "callSign": "Alpha",
+  "sector": 2,
+  "lat": 9.323,
+  "lng": 76.603
+ },
+ {
+  "callSign": "Bravo",
+  "sector": 1,
+  "lat": 9.3252,
+  "lng": 76.6205
+ },
+ {
+  "callSign": "Charlie",
+  "sector": 4,
+  "lat": 9.31,
+  "lng": 76.62
+ }
+]
