@@ -9,12 +9,12 @@ const PORT = Number(process.env.PORT ?? 8787);
 const HOST = process.env.HOST ?? '127.0.0.1';
 const DIST = join(import.meta.dirname, '..', 'dist');
 const MIME: Record<string, string> = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.wav':'audio/wav', '.woff2':'font/woff2', '.woff':'font/woff', '.ico':'image/x-icon' };
-/** Serves the built frontend from dist/, falling back to index.html. */
+/** Serves the built frontend from dist/; paths without a file extension get index.html. */
 async function serveStatic(pathname: string, res: import('node:http').ServerResponse) {
   const file = normalize(join(DIST, decodeURIComponent(pathname)));
   const target = file.startsWith(DIST + '/') && extname(file) ? file : join(DIST, 'index.html');
   try { const data = await readFile(target); res.writeHead(200, { 'content-type': MIME[extname(target)] ?? 'application/octet-stream' }); res.end(data); }
-  catch { if (target.endsWith('index.html')) return json(res, 404, { error: 'Frontend not built: run npm run build' }); await serveStatic('/', res); }
+  catch { json(res, 404, { error: target.endsWith('index.html') ? 'Frontend not built: run npm run build' : 'Not found' }); }
 }
 const json = (res: import('node:http').ServerResponse, status: number, body: unknown) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(body)); };
 async function body(req: import('node:http').IncomingMessage): Promise<Buffer> {
