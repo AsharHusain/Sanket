@@ -56,7 +56,8 @@ function relay(s: State, requestId: string): State {
 function ingest(s: State, report: Report): State {
   const x = report.x, lang = x.language ?? 'hi', victim = report.channel === 'victim'
   const grey = isGrey(report)
-  const prevId = victim && !grey && isCorrection(report.transcript) ? s.lastBySender[report.sender] : undefined
+  // A correction names no place, so extraction scores it low; it still corrects the caller's own request.
+  const prevId = victim && isCorrection(report.transcript) ? s.lastBySender[report.sender] : undefined
   if (prevId && s.requests.some(r => r.id === prevId && r.status !== 'rescued')) {
     const requests = s.requests.map(r => r.id === prevId ? { ...r, reportIds: [...r.reportIds, report.id] } : r)
     const cur = s.requests.find(r => r.id === prevId)!
