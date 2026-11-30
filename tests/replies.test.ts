@@ -33,3 +33,8 @@ test('readBack caps note at 5 words', () => {
   expect(wordCount(s)).toBeLessThan(20)
   expect(s).toContain('a1 a2 a3 a4 a5,'); expect(s).not.toContain('a6')
 })
+test('en phrases survive the 3-word cap', () => {
+  expect(landmarkPhrase('en', temple, 'front')).toBe('facing temple')
+  const po = { names: { hi: 'डाकघर', ml: 'പോസ്റ്റ് ഓഫീസ്', bn: 'ডাকঘর', en: 'post office' } }
+  expect(readBack('en', 2, null, landmarkPhrase('en', po, 'behind'))).toContain('behind post office')
+})

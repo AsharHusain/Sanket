@@ -2,12 +2,13 @@ import type { Landmark, Lang, Relation, SectorId } from './types'
 
 const REL_HI = { behind: 'के पीछे', near: 'के पास', front: 'के सामने', inside: 'में' }
 
-// TODO native-speaker check (ml, bn)
 const REL: Record<Lang, Record<NonNullable<Relation>, string>> = {
   hi: REL_HI,
+  // TODO native-speaker check
   ml: { behind: 'പിന്നിൽ', near: 'അടുത്ത്', front: 'മുന്നിൽ', inside: 'ഉള്ളിൽ' },
+  // TODO native-speaker check
   bn: { behind: 'পিছনে', near: 'কাছে', front: 'সামনে', inside: 'ভিতরে' },
-  en: { behind: 'behind the', near: 'near the', front: 'in front of the', inside: 'inside the' },
+  en: { behind: 'behind', near: 'near', front: 'facing', inside: 'inside' },
 }
 export const landmarkPhrase = (lang: Lang, lm: Pick<Landmark, 'names'>, rel: Relation | null) => {
   const name = lm.names[lang]
