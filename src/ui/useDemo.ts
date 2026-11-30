@@ -66,7 +66,9 @@ export function useDemo(
           await waitForQuiet()
         } else {
           await delay(1500)
-          dispatch(resolveAction(stateRef.current, step))
+          const action = resolveAction(stateRef.current, step)
+          if (action) dispatch(action)
+          else console.warn('demo: skipped', step)
           await waitForQuiet()
         }
       }

@@ -89,11 +89,11 @@ test('no family match → familyNone', () => {
   expect(s.outbox.at(-1)).toEqual({ to: fam.id, lang: 'hi', text: familyNone('hi') })
 })
 
-test('resolveAction throws when no target exists', () => {
+test('resolveAction returns null when no target exists', () => {
   const s = initialState(seed as SeedRequest[], NOW)
-  expect(() => resolveAction(s, { action: 'relay', landmark: 'temple' })).toThrow()
-  expect(() => resolveAction(s, { action: 'confirmRescue', landmark: 'temple' })).toThrow()
-  expect(() => resolveAction(s, { action: 'confirmMatch', landmark: 'temple' })).toThrow()
+  expect(resolveAction(s, { action: 'relay', landmark: 'temple' })).toBeNull()
+  expect(resolveAction(s, { action: 'confirmRescue', landmark: 'temple' })).toBeNull()
+  expect(resolveAction(s, { action: 'confirmMatch', landmark: 'temple' })).toBeNull()
 })
 
 test('confirmMatch flips only that match', () => {
@@ -186,7 +186,7 @@ test('resolveAction selects highest-scoring unconfirmed match at landmark', () =
   const firstAction = resolveAction(s, { action: 'confirmMatch', landmark: 'temple' })
   expect(firstAction).toEqual({ type: 'confirmMatch', matchId: topMatch.id })
 
-  const sConfirmed = reduce(s, firstAction)
+  const sConfirmed = reduce(s, firstAction!)
   const secondBest = sConfirmed.matches.filter(m => !m.confirmed).sort((a, b) => b.score - a.score)[0]
   const secondAction = resolveAction(sConfirmed, { action: 'confirmMatch', landmark: 'temple' })
   expect(secondAction).toEqual({ type: 'confirmMatch', matchId: secondBest.id })
