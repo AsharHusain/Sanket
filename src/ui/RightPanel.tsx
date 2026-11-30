@@ -1,53 +1,59 @@
 import type { Dispatch } from 'react'
 import type { Action, State } from '../lib/types'
-import { Card } from './Card'
-import { LANG_NAME } from './labels'
+import { CHANNEL_NAME, Card } from './Card'
+import { clock, LANG_CODE } from './labels'
+import './styles/panel.css'
 
 export interface RightPanelProps {
   state: State
   dispatch: Dispatch<Action>
 }
 
+const two = (n: number) => String(n).padStart(2, '0')
+
 /**
- * Pure presentational sidebar displaying notified count, request cards, and newest-first transcript feed.
+ * Sidebar: stats, incident dossiers (action-needed first), and the newest-first intercept log.
  */
 export function RightPanel({ state, dispatch }: RightPanelProps) {
-  const requests = [...state.requests].reverse()
-  const reportsNewestFirst = [...state.reports].reverse()
+  const needsAction = (id: string) => {
+    const r = state.requests.find(x => x.id === id)!
+    return r.status !== 'rescued' || state.matches.some(m => !m.confirmed && r.reportIds.includes(m.reportId))
+  }
+  const newest = [...state.requests].reverse()
+  const requests = [...newest.filter(r => needsAction(r.id)), ...newest.filter(r => !needsAction(r.id))]
+  const open = state.requests.filter(r => r.status !== 'rescued').length
 
   return (
-    <aside className="right-panel">
-      <div className="panel-summary">
-        <span>{`senders notified: ${state.notified}`}</span>
-        <span>{`active requests: ${state.requests.filter(r => r.status !== 'rescued').length}`}</span>
+    <aside className="panel" aria-label="Incidents and intercept log">
+      <div className="stats">
+        <div className="stat">
+          <span>Open incidents</span>
+          <b>{two(open)}</b>
+        </div>
+        <div className="stat">
+          <span>Callers told safe</span>
+          <b>{two(state.notified)}</b>
+        </div>
       </div>
 
-      <section className="cards-section">
-        <h2>Incidents</h2>
-        <div className="cards-list">
-          {requests.map(request => (
-            <Card key={request.id} request={request} state={state} dispatch={dispatch} />
-          ))}
-        </div>
-      </section>
+      <h2 className="sect">Active incidents // needs action first</h2>
+      <div className="cards" aria-live="polite">
+        {requests.map(request => (
+          <Card key={request.id} request={request} state={state} dispatch={dispatch} />
+        ))}
+      </div>
 
-      <section className="feed-section">
-        <h2>Transcript feed</h2>
-        <div className="feed-list">
-          {reportsNewestFirst.map(report => (
-            <div key={report.id} className="feed-item">
-              <div className="feed-meta">
-                <strong>{report.channel}</strong>
-                <span>{report.sender}</span>
-                <span>{report.x.language ? LANG_NAME[report.x.language] : 'Unknown'}</span>
-              </div>
-              <p className="feed-transcript">{report.transcript}</p>
-              {report.x.english && <p className="feed-english">{report.x.english}</p>}
-              {report.audioUrl && <audio controls preload="none" src={report.audioUrl} />}
-            </div>
-          ))}
-        </div>
-      </section>
+      <h2 className="sect">Intercept log</h2>
+      <ul className="log">
+        {[...state.reports].reverse().map(report => (
+          <li key={report.id}>
+            <span>{clock(report.at)}</span>
+            <span>{`${CHANNEL_NAME[report.channel]} // ${report.sender} // ${report.x.language ? LANG_CODE[report.x.language] : '??'}`}</span>
+            <q lang={report.x.language ?? undefined}>{report.transcript}</q>
+            {report.x.english && <p>{report.x.english}</p>}
+          </li>
+        ))}
+      </ul>
     </aside>
   )
 }

@@ -66,7 +66,8 @@ test('triage colours and language names', () => {
 })
 
 test('panel shows counter', () => {
-  expect(renderToString(<RightPanel state={S} dispatch={() => {}} />)).toContain('senders notified: 2')
+  expect(renderToString(<RightPanel state={S} dispatch={() => {}} />)).toContain('Callers told safe')
+  expect(renderToString(<RightPanel state={S} dispatch={() => {}} />)).toContain('>02<')
 })
 
 test('rescue_pending card shows Confirm rescue', () => {
@@ -118,7 +119,7 @@ test('card button rules and match/alert rendering', () => {
 
 test('transcript feed is newest first', () => {
   const html = renderToString(<RightPanel state={S} dispatch={() => {}} />)
-  const feedHtml = html.slice(html.indexOf('Transcript feed'))
+  const feedHtml = html.slice(html.indexOf('Intercept log'))
   const askIdx = feedHtml.indexOf('Sector 3 mein kitne log abhi bhi phase hain?')
   const firstIdx = feedHtml.indexOf('Paani seedhi tak aa gaya')
   expect(askIdx).toBeGreaterThan(-1)
