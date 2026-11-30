@@ -6,6 +6,20 @@ Tracks: Civic services · Healthcare · Education · Small business · Everyday 
 Sanket ("signal") listens to rescue radio, victim helpline calls / WhatsApp voice notes and
 family searches, and turns them into one live rescue map with spoken replies.
 
+## Run it
+
+```bash
+docker compose up --build
+```
+
+Then open http://localhost:8787. No API keys are needed: without them the top bar shows
+"Keys not set" and **Play demo** runs the scripted demo. For live voice, copy
+`.env.example` to `.env`, fill in `SARVAM_API_KEY` and `GROQ_API_KEY` (both have free tiers),
+and run the command again.
+
+Without Docker (Node 24+): `npm ci && npm run dev`, then open http://localhost:5173
+(`?offline=1` forces the scripted demo).
+
 ## Status
 - [x] Round 1: Idea, Prompt, Impact submitted (29 Nov 2026) — texts in submissions/round1/
 - [ ] Round 2 build (problem statement 27 Nov, due 29 Nov; shortlist 2 Dec)

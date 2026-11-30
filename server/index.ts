@@ -1,10 +1,21 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
 import { extract } from './extract.ts';
 import type { Channel, Lang } from '../src/lib/types.ts';
 import { EXTRACTION_KEYS } from '../src/lib/extraction.ts';
 
 const PORT = Number(process.env.PORT ?? 8787);
+const HOST = process.env.HOST ?? '127.0.0.1';
+const DIST = join(import.meta.dirname, '..', 'dist');
+const MIME: Record<string, string> = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.wav':'audio/wav', '.woff2':'font/woff2', '.woff':'font/woff', '.ico':'image/x-icon' };
+/** Serves the built frontend from dist/; paths without a file extension get index.html. */
+async function serveStatic(pathname: string, res: import('node:http').ServerResponse) {
+  const file = normalize(join(DIST, decodeURIComponent(pathname)));
+  const target = file.startsWith(DIST + '/') && extname(file) ? file : join(DIST, 'index.html');
+  try { const data = await readFile(target); res.writeHead(200, { 'content-type': MIME[extname(target)] ?? 'application/octet-stream' }); res.end(data); }
+  catch { json(res, 404, { error: target.endsWith('index.html') ? 'Frontend not built: run npm run build' : 'Not found' }); }
+}
 const json = (res: import('node:http').ServerResponse, status: number, body: unknown) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(body)); };
 async function body(req: import('node:http').IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = [];
@@ -136,6 +147,7 @@ const server = createServer(async (req, res) => {
       const stt = [process.env.SARVAM_API_KEY && 'Sarvam', whisperProvider()?.name].filter(Boolean);
       return json(res, 200, { stt, llm: llmName(), tts: process.env.SARVAM_API_KEY ? 'Sarvam' : null });
     }
+    if (req.method === 'GET' && !url.pathname.startsWith('/api/')) return serveStatic(url.pathname, res);
     if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
     if (url.pathname === '/api/stt') {
       const audio = await body(req);
@@ -172,4 +184,4 @@ const server = createServer(async (req, res) => {
     json(res, 404, {error:'Not found'});
   } catch (e) { json(res, 400, {error:e instanceof Error ? e.message : 'Bad request'}); }
 });
-server.listen(PORT, '127.0.0.1', () => console.log(`Sanket voice API listening on http://127.0.0.1:${PORT}`));
+server.listen(PORT, HOST, () => console.log(`Sanket listening on http://${HOST}:${PORT}`));

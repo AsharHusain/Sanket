@@ -1,0 +1,12 @@
+services:
+  sanket:
+    build: .
+    ports:
+      - "8787:8787"
+    # Keys come from .env if it exists; the app starts without them.
+    environment:
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    restart: unless-stopped
