@@ -1,14 +1,12 @@
 import type { Channel, Extraction, Lang, Report, Spoken, Step } from './types.ts';
 import { cleanRadio } from './text.ts';
+import { greyExtraction } from './extraction.ts';
 
-function grey(transcript: string): Extraction {
-  return { language:null, people:null, triage:'GREY', vulnerability:[], vulnerability_note:null, hazard:null, need:null, landmark:null, relation:null, sector:null, status:'open', confidence:0, english:transcript, team:null, deceased:0, empty:false, person:null, destination:null };
-}
 const newId = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 export async function toReport(blob: Blob, channel: Channel, sender: string, fixture?: Extract<Step, { clip: string }>['fixture'], offline = false): Promise<Report> {
   const audioUrl = URL.createObjectURL(blob);
-  const fallback = (transcript = fixture?.transcript ?? '(unintelligible audio)'): Report => ({ id:newId(), channel, sender, at:Date.now(), audioUrl, transcript, x:fixture?.x ?? grey(transcript) });
+  const fallback = (transcript = fixture?.transcript ?? '(unintelligible audio)'): Report => ({ id:newId(), channel, sender, at:Date.now(), audioUrl, transcript, x:fixture?.x ?? greyExtraction(transcript) });
   if (offline && fixture) return fallback();
   try {
     const stt = await fetch(`/api/stt?channel=${encodeURIComponent(channel)}`, { method:'POST', headers:{'content-type':blob.type || 'application/octet-stream'}, body:blob });

@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extract } from './extract.ts';
 import type { Channel, Lang } from '../src/lib/types.ts';
+import { EXTRACTION_KEYS } from '../src/lib/extraction.ts';
 
 const PORT = Number(process.env.PORT ?? 8787);
 const json = (res: import('node:http').ServerResponse, status: number, body: unknown) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(body)); };
@@ -28,9 +29,10 @@ async function keyterms(): Promise<string[]> {
     return [...new Set(terms)].filter(s => s.length > 0 && s.length <= 64).slice(0, 50);
   } catch { return ['Alpha','Bravo','Charlie','temple','mandir','ambalam','school','palli koodam','church','palli']; }
 }
+const extFor = (mime: string) => mime.includes('webm') ? 'webm' : mime.includes('wav') ? 'wav' : mime.includes('ogg') ? 'ogg' : mime.includes('mp4') ? 'm4a' : 'webm';
 async function sarvamStt(audio: Buffer, mime: string, terms: string[]) {
   if (!process.env.SARVAM_API_KEY) throw new Error('SARVAM_API_KEY missing');
-  const ext = mime.includes('webm') ? 'webm' : mime.includes('wav') ? 'wav' : mime.includes('ogg') ? 'ogg' : mime.includes('mp4') ? 'm4a' : 'webm';
+  const ext = extFor(mime);
   const form = new FormData();
   form.append('file', new Blob([new Uint8Array(audio).buffer as ArrayBuffer], { type: mime || 'audio/webm' }), `recording.${ext}`);
   form.append('model', 'saaras:v4');
@@ -42,7 +44,7 @@ async function sarvamStt(audio: Buffer, mime: string, terms: string[]) {
 }
 async function whisper(audio: Buffer, mime: string, terms: string[]) {
   if (!process.env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY missing');
-  const ext = mime.includes('wav') ? 'wav' : mime.includes('mp4') ? 'm4a' : mime.includes('ogg') ? 'ogg' : 'webm';
+  const ext = extFor(mime);
   const form = new FormData();
   form.append('file', new Blob([new Uint8Array(audio).buffer as ArrayBuffer], { type: mime || 'audio/webm' }), `recording.${ext}`);
   form.append('model', 'whisper-1');
@@ -56,8 +58,25 @@ async function anthropic(system: string, user: string): Promise<unknown> {
   if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY missing');
   const hints = await keyterms();
   system += `\nLandmark and rescue call-sign hints (match fuzzy/transliterated variants; keep landmark as spoken): ${hints.join(', ')}.`;
-  const schema = { type: 'object', required: ['language','people','triage','vulnerability','vulnerability_note','hazard','need','landmark','relation','sector','status','confidence','english','team','deceased','empty','person','destination'], properties: {
-    language: { anyOf: [{ type:'string', enum:['hi','ml','bn','en'] },{type:'null'}] }, people:{ anyOf:[{type:'integer',minimum:0},{type:'null'}] }, triage:{type:'string',enum:['RED','YELLOW','GREEN','BLACK','GREY']}, vulnerability:{type:'array',items:{type:'string',enum:['elderly','wheelchair','pregnant','child']}}, vulnerability_note:{type:['string','null']}, hazard:{type:['string','null']}, need:{type:['string','null']}, landmark:{type:['string','null']}, relation:{anyOf:[{type:'string',enum:['behind','near','front','inside']},{type:'null'}]}, sector:{anyOf:[{type:'integer',enum:[1,2,3,4]},{type:'null'}]}, status:{type:'string',enum:['open','assigned','rescued']}, confidence:{type:'number',minimum:0,maximum:1}, english:{type:'string'}, team:{type:['string','null']}, deceased:{type:'integer',minimum:0}, empty:{type:'boolean'}, person:{anyOf:[{type:'object',required:['age_band','gender','clothing'],properties:{age_band:{anyOf:[{type:'string',enum:['child','adult','elderly']},{type:'null'}]},gender:{anyOf:[{type:'string',enum:['f','m']},{type:'null'}]},clothing:{type:'array',items:{type:'string'}}},additionalProperties:false},{type:'null'}]}, destination:{type:['string','null']}
+  const schema = { type: 'object', required: [...EXTRACTION_KEYS], properties: {
+    language: { anyOf: [{ type:'string', enum:['hi','ml','bn','en'] },{type:'null'}] },
+    people:{ anyOf:[{type:'integer',minimum:0},{type:'null'}] },
+    triage:{type:'string',enum:['RED','YELLOW','GREEN','BLACK','GREY']},
+    vulnerability:{type:'array',items:{type:'string',enum:['elderly','wheelchair','pregnant','child']}},
+    vulnerability_note:{type:['string','null']},
+    hazard:{type:['string','null']},
+    need:{type:['string','null']},
+    landmark:{type:['string','null']},
+    relation:{anyOf:[{type:'string',enum:['behind','near','front','inside']},{type:'null'}]},
+    sector:{anyOf:[{type:'integer',enum:[1,2,3,4]},{type:'null'}]},
+    status:{type:'string',enum:['open','assigned','rescued']},
+    confidence:{type:'number',minimum:0,maximum:1},
+    english:{type:'string'},
+    team:{type:['string','null']},
+    deceased:{type:'integer',minimum:0},
+    empty:{type:'boolean'},
+    person:{anyOf:[{type:'object',required:['age_band','gender','clothing'],properties:{age_band:{anyOf:[{type:'string',enum:['child','adult','elderly']},{type:'null'}]},gender:{anyOf:[{type:'string',enum:['f','m']},{type:'null'}]},clothing:{type:'array',items:{type:'string'}}},additionalProperties:false},{type:'null'}]},
+    destination:{type:['string','null']},
   }, additionalProperties:false };
   const r = await fetch('https://api.anthropic.com/v1/messages', { method:'POST', headers:{'content-type':'application/json','x-api-key':process.env.ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01'}, body:JSON.stringify({model:process.env.ANTHROPIC_MODEL ?? 'claude-sonnet-5-5',max_tokens:1024,system,messages:[{role:'user',content:user}],tools:[{name:'report',description:'Extract a structured rescue report',input_schema:schema}],tool_choice:{type:'tool',name:'report'}}) });
   if (!r.ok) throw new Error(`Anthropic ${r.status}: ${await r.text()}`);

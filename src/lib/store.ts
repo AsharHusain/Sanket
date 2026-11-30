@@ -13,7 +13,7 @@ export function initialState(seed: SeedRequest[] = [], now = Date.now()): State 
   }
 }
 
-const isGrey = (r: Report) => r.x.confidence < 0.6 || !r.transcript.trim() || r.x.triage === 'GREY'
+export const isGrey = (r: Report) => r.x.confidence < 0.6 || !r.transcript.trim() || r.x.triage === 'GREY'
 const lmId = (r: Report) => matchLandmark(r.x.landmark)?.id ?? null
 const isEmpty = (r: Report) => r.channel === 'radio' && r.x.empty
 // a rescue report agrees with "empty", so it never counts as occupied
