@@ -1,0 +1,20 @@
+import { test, expect } from 'vitest'
+import landmarks from '../data/landmarks.json'
+import type { Landmark } from '../src/lib/types'
+import { readBack, askLandmark, askLanguage, askSector, relayBrief, rescued, familyFound, familyNone, sectorAnswer, silencePrompt, wordCount } from '../src/lib/replies'
+
+const temple = (landmarks as Landmark[]).find(l => l.id === 'temple')!
+test('read-back', () => expect(readBack('hi',3,'दादी चल नहीं सकती','मंदिर के पीछे')).toBe("3 लोग, दादी चल नहीं सकती, मंदिर के पीछे। टीम को बता दिया। गलत हो तो 'गलत' बोलिए।"))
+test('read-back without note', () => expect(readBack('hi',3,null,'मंदिर के पीछे')).toBe("3 लोग, मंदिर के पीछे। टीम को बता दिया। गलत हो तो 'गलत' बोलिए।"))
+test('relay', () => expect(relayBrief('Bravo', temple, 'behind', 3, 'एक बुज़ुर्ग चल नहीं सकती')).toBe('Bravo, मंदिर के पीछे 3 लोग, एक बुज़ुर्ग चल नहीं सकती। Over.'))
+test('relay without note', () => expect(relayBrief('Bravo', temple, 'behind', 3, null)).toBe('Bravo, मंदिर के पीछे 3 लोग। Over.'))
+test('rescued hi', () => expect(rescued('hi')).toBe('आपके लोग बचा लिए गए। यह संदेश आगे मत भेजिए।'))
+test('rescued ml', () => expect(rescued('ml')).toBe('നിങ്ങളുടെ ആളുകളെ രക്ഷിച്ചു. ഈ സന്ദേശം ഇനി ഫോർവേഡ് ചെയ്യരുത്.'))
+test('family', () => expect(familyFound('hi','district hospital')).toBe('एक मिलती-जुलती रिपोर्ट मिली, district hospital भेजी गई। वॉलंटियर पुष्टि करके कॉल करेगा।'))
+test('sector', () => expect(sectorAnswer('hi',3,5,2,22)).toBe('सेक्टर 3 में 5 लोग, 2 क्रिटिकल, सबसे पुरानी रिक्वेस्ट 22 मिनट की।'))
+test('ask language is bilingual', () => expect(askLanguage()).toBe('कौनसी भाषा? Which language?'))
+test('ask landmark', () => expect(askLandmark('hi')).toBe('पास में कोई स्कूल या मंदिर है?'))
+test('every template, every lang, < 20 words', () => (['hi','ml','bn','en'] as const).forEach(l =>
+  [readBack(l,3,'दादी चल नहीं सकती','मंदिर के पीछे'), rescued(l), familyFound(l,'district hospital'), familyNone(l), sectorAnswer(l,3,5,2,22), askLandmark(l), askSector(l), silencePrompt(l)]
+    .forEach(s => expect(wordCount(s)).toBeLessThan(20))))
+test('ml, bn, en are translated, not copies of hi', () => (['ml','bn','en'] as const).forEach(l => [rescued, askLandmark, familyNone, silencePrompt].forEach(f => expect(f(l)).not.toBe(f('hi')))))
