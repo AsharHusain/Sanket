@@ -28,8 +28,14 @@ vi.mock('react-leaflet', () => {
     Circle: passthrough('Circle'),
     CircleMarker: passthrough('CircleMarker'),
     Tooltip: passthrough('Tooltip'),
+    Marker: passthrough('Marker'),
+    Polyline: passthrough('Polyline'),
+    useMap: () => ({ panBy: () => {} }),
   }
 })
+
+// Leaflet touches `window` on import; the node env has none.
+vi.mock('leaflet', () => ({ default: { divIcon: (o: object) => o } }))
 
 const NOW = 1_800_000_000_000
 const S = runScript(script as Step[], seed as SeedRequest[], NOW)
