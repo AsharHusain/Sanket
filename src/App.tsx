@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import seed from '../demo/seed.json'
+import { greyExtraction } from './lib/extraction'
 import { createUploader, speak, toReport } from './lib/pipeline'
 import { record } from './lib/recorder'
 import { silencePrompt } from './lib/replies'
-import { initialState, reduce } from './lib/store'
+import { initialState, isGrey, reduce } from './lib/store'
 import { isCorrection } from './lib/text'
 import type { Channel, Report, SeedRequest } from './lib/types'
 import { MapView } from './ui/MapView'
@@ -20,26 +21,7 @@ function makeCallbackReport(channel: Channel, sender: string): Report {
     at: Date.now(),
     audioUrl: null,
     transcript,
-    x: {
-      language: null,
-      people: null,
-      triage: 'GREY',
-      vulnerability: [],
-      vulnerability_note: null,
-      hazard: null,
-      need: null,
-      landmark: null,
-      relation: null,
-      sector: null,
-      status: 'open',
-      confidence: 0,
-      english: transcript,
-      team: null,
-      deceased: 0,
-      empty: false,
-      person: null,
-      destination: null,
-    },
+    x: greyExtraction(transcript),
   }
 }
 
@@ -58,17 +40,16 @@ export default function App() {
   const outboxLenRef = useRef(state.outbox.length)
   const outboxRef = useRef(state.outbox)
   const senderSeqRef = useRef(0)
+  const nextSender = (channel: Channel) => `${channel}-${++senderSeqRef.current}`
   const lastVictimSenderRef = useRef<string | null>(null)
   const uploaderRef = useRef<ReturnType<typeof createUploader> | null>(null)
   outboxLenRef.current = state.outbox.length
   outboxRef.current = state.outbox
 
-  const isGreyReport = (r: Report) => r.x.confidence < 0.6 || !r.transcript.trim() || r.x.triage === 'GREY'
-
   const dispatchReport = useCallback((report: Report) => {
     let nextReport = report
     if (report.channel === 'victim') {
-      const grey = isGreyReport(report)
+      const grey = isGrey(report)
       if (isCorrection(report.transcript) && lastVictimSenderRef.current) {
         nextReport = { ...report, sender: lastVictimSenderRef.current }
       } else if (!grey && !isCorrection(report.transcript)) {
@@ -86,9 +67,9 @@ export default function App() {
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         throw new TypeError('offline')
       }
-      const sender = `${channel}-${++senderSeqRef.current}`
+      const sender = nextSender(channel)
       const report = await toReport(blob, channel, sender, undefined, false)
-      if (isGreyReport(report) && typeof navigator !== 'undefined' && !navigator.onLine) {
+      if (isGrey(report) && typeof navigator !== 'undefined' && !navigator.onLine) {
         if (report.audioUrl && typeof URL.revokeObjectURL === 'function') {
           URL.revokeObjectURL(report.audioUrl)
         }
@@ -161,7 +142,7 @@ export default function App() {
           void speak({ to: 'mic', lang: 'hi', text: silencePrompt('hi') }, controller.signal).catch(() => {})
         },
         onCallback: () => {
-          const sender = `${channel}-${++senderSeqRef.current}`
+          const sender = nextSender(channel)
           dispatch({ type: 'report', report: makeCallbackReport(channel, sender) })
         },
       })
@@ -169,7 +150,7 @@ export default function App() {
         if (!offline && uploaderRef.current) {
           await uploaderRef.current.upload(blob, channel)
         } else {
-          const sender = `${channel}-${++senderSeqRef.current}`
+          const sender = nextSender(channel)
           const report = await toReport(blob, channel, sender, undefined, offline)
           dispatchReport(report)
         }
@@ -185,7 +166,7 @@ export default function App() {
     <div className="app-shell">
       <TopBar
         onMic={handleMic}
-        onDemo={() => void demo.play()}
+        onDemo={() => { ttsAbortRef.current?.abort(); void demo.play() }}
         activeChannel={activeChannel}
         demoRunning={demo.running}
         offline={offline}

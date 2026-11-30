@@ -1,9 +1,10 @@
 import { useCallback, useRef, useState } from 'react'
 import type { Dispatch } from 'react'
 import script from '../../demo/script.json'
+import seed from '../../demo/seed.json'
 import { resolveAction } from '../lib/demo'
 import { toReport } from '../lib/pipeline'
-import type { Action, State, Step } from '../lib/types'
+import type { Action, SeedRequest, State, Step } from '../lib/types'
 
 const delay = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 
@@ -57,16 +58,21 @@ export function useDemo(
     runningRef.current = true
     setRunning(true)
     try {
+      const t0 = Date.now()
+      dispatch({ type: 'reset', seed: seed as SeedRequest[], now: t0 })
+      await waitForQuiet()
       for (const step of script as Step[]) {
         if ('clip' in step) {
           const { blob, hasClip } = await fetchClip(`/demo/clips/${step.clip}`)
           if (hasClip) await playAudioBlob(blob)
           const report = await toReport(blob, step.channel, step.sender, step.fixture, offline)
-          dispatch({ type: 'report', report })
+          dispatch({ type: 'report', report: { ...report, at: t0 } })
           await waitForQuiet()
         } else {
           await delay(1500)
-          dispatch(resolveAction(stateRef.current, step))
+          const action = resolveAction(stateRef.current, step)
+          if (action) dispatch(action)
+          else console.warn('demo: skipped', step)
           await waitForQuiet()
         }
       }

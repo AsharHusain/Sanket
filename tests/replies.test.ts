@@ -1,7 +1,7 @@
 import { test, expect } from 'vitest'
 import landmarks from '../data/landmarks.json'
 import type { Landmark } from '../src/lib/types'
-import { readBack, askLandmark, askLanguage, askSector, relayBrief, rescued, familyFound, familyNone, sectorAnswer, silencePrompt, wordCount } from '../src/lib/replies'
+import { landmarkPhrase, readBack, askLandmark, askLanguage, askSector, relayBrief, rescued, familyFound, familyNone, sectorAnswer, silencePrompt, wordCount } from '../src/lib/replies'
 
 const temple = (landmarks as Landmark[]).find(l => l.id === 'temple')!
 test('read-back', () => expect(readBack('hi',3,'दादी चल नहीं सकती','मंदिर के पीछे')).toBe("3 लोग, दादी चल नहीं सकती, मंदिर के पीछे। टीम को बता दिया। गलत हो तो 'गलत' बोलिए।"))
@@ -22,4 +22,32 @@ test('readBack trims landmark phrase to 3 words', () => {
   const s = readBack('hi', 3, 'दादी चल नहीं सकती', 'mandir ke peeche wala ghar')
   expect(s).toBe("3 लोग, दादी चल नहीं सकती, mandir ke peeche। टीम को बता दिया। गलत हो तो 'गलत' बोलिए।")
   expect(wordCount(s)).toBeLessThan(20)
+})
+test('landmarkPhrase', () => {
+  expect(landmarkPhrase('hi', temple, 'behind')).toBe('मंदिर के पीछे')
+  expect(landmarkPhrase('ml', temple, 'behind')).toBe('അമ്പലം പിന്നിൽ')
+  expect(landmarkPhrase('en', temple, null)).toBe('temple')
+})
+test('readBack caps note at 5 words', () => {
+  const s = readBack('hi', 3, 'a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12', 'मंदिर के पीछे')
+  expect(wordCount(s)).toBeLessThan(20)
+  expect(s).toContain('a1 a2 a3 a4 a5,'); expect(s).not.toContain('a6')
+})
+test('en phrases survive the 3-word cap', () => {
+  expect(landmarkPhrase('en', temple, 'front')).toBe('facing temple')
+  const po = { names: { hi: 'डाकघर', ml: 'പോസ്റ്റ് ഓഫീസ്', bn: 'ডাকঘর', en: 'post office' } }
+  expect(readBack('en', 2, null, landmarkPhrase('en', po, 'behind'))).toContain('behind post office')
+})
+
+test('landmarkPhrase never exceeds the 3-word read-back cap', () => {
+  for (const lm of landmarks as Landmark[]) for (const lang of ['hi', 'ml', 'bn', 'en'] as const) for (const rel of ['behind', 'near', 'front', 'inside'] as const)
+    expect(wordCount(landmarkPhrase(lang, lm, rel))).toBeLessThanOrEqual(3)
+})
+test('landmarkPhrase drops the relation when it would overflow', () => {
+  const bus = (landmarks as Landmark[]).find(l => l.id === 'bus_stand')!
+  expect(landmarkPhrase('hi', bus, 'behind')).toBe('बस स्टैंड')
+})
+test('relayBrief caps a long note', () => {
+  const note = Array.from({ length: 12 }, (_, i) => `w${i}`).join(' ')
+  expect(wordCount(relayBrief('Bravo', temple, 'behind', 3, note))).toBeLessThan(20)
 })

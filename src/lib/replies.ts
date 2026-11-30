@@ -1,6 +1,23 @@
-import type { Lang, Relation, SectorId } from './types'
+import type { Landmark, Lang, Relation, SectorId } from './types'
 
 const REL_HI = { behind: 'के पीछे', near: 'के पास', front: 'के सामने', inside: 'में' }
+
+const REL: Record<Lang, Record<NonNullable<Relation>, string>> = {
+  hi: REL_HI,
+  // TODO native-speaker check
+  ml: { behind: 'പിന്നിൽ', near: 'അടുത്ത്', front: 'മുന്നിൽ', inside: 'ഉള്ളിൽ' },
+  // TODO native-speaker check
+  bn: { behind: 'পিছনে', near: 'কাছে', front: 'সামনে', inside: 'ভিতরে' },
+  en: { behind: 'behind', near: 'near', front: 'facing', inside: 'inside' },
+}
+export const landmarkPhrase = (lang: Lang, lm: Pick<Landmark, 'names'>, rel: Relation | null) => {
+  const name = lm.names[lang]
+  if (!rel) return name
+  const phrase = lang === 'en' ? `${REL.en[rel]} ${name}` : `${name} ${REL[lang][rel]}`
+  // readBack caps at 3 words; a truncated phrase would dangle the relation, so drop it
+  return wordCount(phrase) > 3 ? name : phrase
+}
+const capNote = (note: string | null) => note?.split(/\s+/).filter(Boolean).slice(0, 5).join(' ') ?? null
 
 interface T {
   readBack: (n: number, note: string | null, lm: string) => string
@@ -55,12 +72,12 @@ const T: Record<Lang, T> = {
   },
 }
 
-export const readBack = (lang: Lang, people: number, note: string | null, landmarkPhrase: string) => T[lang].readBack(people, note, landmarkPhrase.split(/\s+/).filter(Boolean).slice(0, 3).join(' '))
+export const readBack = (lang: Lang, people: number, note: string | null, landmarkPhrase: string) => T[lang].readBack(people, capNote(note), landmarkPhrase.split(/\s+/).filter(Boolean).slice(0, 3).join(' '))
 export const askLandmark = (lang: Lang) => T[lang].askLandmark
 export const askLanguage = () => 'कौनसी भाषा? Which language?'
 export const askSector = (lang: Lang) => T[lang].askSector
 export const relayBrief = (team: string, lm: { names: { hi: string } }, rel: Relation, people: number, note: string | null) =>
-  `${team}, ${lm.names.hi} ${REL_HI[rel ?? 'near']} ${people} लोग${note ? `, ${note}` : ''}। Over.`
+  `${team}, ${lm.names.hi} ${REL_HI[rel ?? 'near']} ${people} लोग${note ? `, ${capNote(note)}` : ''}। Over.`
 export const rescued = (lang: Lang) => T[lang].rescued
 export const familyFound = (lang: Lang, destination: string) => T[lang].familyFound(destination)
 export const familyNone = (lang: Lang) => T[lang].familyNone

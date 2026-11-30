@@ -74,12 +74,12 @@ test('"Galat, chaar log hain" → people 4 only, read-back says 4', () => {
   expect(s.requests).toHaveLength(1)
   expect(s.requests[0]).toMatchObject({ people: 4, triage: S.requests[0].triage, landmarkId: S.requests[0].landmarkId })
   expect(s.reports).toHaveLength(3); expect(s.requests[0].reportIds).toContain(s.reports[2].id)
-  expect(s.outbox.at(-1)).toMatchObject({ to: s.reports[2].id, lang: 'hi', text: readBack('hi', 4, 'दादी चल नहीं सकती', 'mandir ke peeche') })
+  expect(s.outbox.at(-1)).toMatchObject({ to: s.reports[2].id, lang: 'hi', text: readBack('hi', 4, 'दादी चल नहीं सकती', 'मंदिर के पीछे') })
 })
 test('correction without number → people unchanged, read-back repeated', () => {
   const s = fold(S, rep('victim', {}, { sender: 'u1', transcript: 'Galat hai' }))
   expect(s.requests).toHaveLength(1); expect(s.requests[0].people).toBe(3)
-  expect(s.outbox.at(-1)).toMatchObject({ to: s.reports[2].id, text: readBack('hi', 3, 'दादी चल नहीं सकती', 'mandir ke peeche') })
+  expect(s.outbox.at(-1)).toMatchObject({ to: s.reports[2].id, text: "3 लोग, दादी चल नहीं सकती, मंदिर के पीछे। टीम को बता दिया। गलत हो तो 'गलत' बोलिए।" })
 })
 test('UI correct action → read-back to last sender', () => {
   const s = reduce(S, { type: 'correct', requestId: id, people: 5, lang: 'hi' })
@@ -119,11 +119,12 @@ test('forward of pre-correction count after rescue → rescued(), no new request
 test('Malayalam correction → ml read-back with the ml sender\'s own landmark', () => {
   const s = fold(S, rep('victim', { people: 4, language: 'ml' }, { sender: 'u2', transcript: 'thettu, naalu peru' }))
   expect(s.requests[0].people).toBe(4)
-  expect(s.outbox.at(-1)).toEqual({ to: s.reports[2].id, lang: 'ml', text: readBack('ml', 4, null, 'Ambalathinte purakile') })
+  expect(s.outbox.at(-1)).toEqual({ to: s.reports[2].id, lang: 'ml', text: readBack('ml', 4, null, 'അമ്പലം പിന്നിൽ') })
+  expect(s.outbox.at(-1)!.text).not.toMatch(/[A-Za-z]/)
 })
 test('UI correct action → read-back in the target sender\'s language', () => {
   const s = reduce(S, { type: 'correct', requestId: id, people: 5, lang: 'hi' })
-  expect(s.outbox.at(-1)).toEqual({ to: S.requests[0].senders[1].reportId, lang: 'ml', text: readBack('ml', 5, null, 'Ambalathinte purakile') })
+  expect(s.outbox.at(-1)).toEqual({ to: S.requests[0].senders[1].reportId, lang: 'ml', text: readBack('ml', 5, null, 'അമ്പലം പിന്നിൽ') })
 })
 test('correction after rescue does not rewrite the GREEN record', () => {
   const s0 = rescuedAt(fold(initialState(), rep('victim', { people: 3, landmark: 'mandir' })), 3)
