@@ -101,3 +101,55 @@ test('lifecycle actions do not mutate input', () => {
   fold(s0, rep('victim', {}, { sender: 'u1', transcript: 'galat, paanch' }), rep('radio', { status: 'rescued', landmark: 'mandir', people: 2 }))
   expect(s0).toEqual(snap)
 })
+const rescuedAt = (s0: State, n: number) => {
+  const rid = s0.requests[0].id
+  return reduce(fold(reduce(s0, { type: 'relay', requestId: rid }), rep('radio', { status: 'rescued', landmark: 'mandir', people: n }, { sender: 'Bravo' })), { type: 'confirmRescue', requestId: rid })
+}
+test('empty radio after rescue → no contradiction', () => {
+  const s = fold(rescuedAt(fold(initialState(), rep('victim', { people: 3, landmark: 'mandir' })), 3), rep('radio', { landmark: 'mandir', empty: true, people: 0 }))
+  expect(s.alerts.filter(a => a.kind === 'contradiction')).toHaveLength(0)
+})
+test('forward of pre-correction count after rescue → rescued(), no new request', () => {
+  const s0 = rescuedAt(fold(initialState(), rep('victim', { people: 3, landmark: 'mandir' }), rep('victim', { people: 4 }, { transcript: 'Galat, chaar log hain' })), 4)
+  const u3 = rep('victim', { people: 3, landmark: 'mandir' }, { sender: 'u3' })
+  const s = fold(s0, u3)
+  expect(s.requests).toHaveLength(1)
+  expect(s.outbox.at(-1)).toMatchObject({ to: u3.id, text: rescued('hi') })
+})
+test('Malayalam correction → ml read-back with the ml sender\'s own landmark', () => {
+  const s = fold(S, rep('victim', { people: 4, language: 'ml' }, { sender: 'u2', transcript: 'thettu, naalu peru' }))
+  expect(s.requests[0].people).toBe(4)
+  expect(s.outbox.at(-1)).toEqual({ to: s.reports[2].id, lang: 'ml', text: readBack('ml', 4, null, 'Ambalathinte purakile') })
+})
+test('UI correct action → read-back in the target sender\'s language', () => {
+  const s = reduce(S, { type: 'correct', requestId: id, people: 5, lang: 'hi' })
+  expect(s.outbox.at(-1)).toEqual({ to: S.requests[0].senders[1].reportId, lang: 'ml', text: readBack('ml', 5, null, 'Ambalathinte purakile') })
+})
+test('correction after rescue does not rewrite the GREEN record', () => {
+  const s0 = rescuedAt(fold(initialState(), rep('victim', { people: 3, landmark: 'mandir' })), 3)
+  const s = fold(s0, rep('victim', { people: 4, landmark: 'mandir' }, { transcript: 'Galat, chaar log hain' }))
+  expect(s.requests[0]).toMatchObject({ people: 3, status: 'rescued' }); expect(s.requests).toHaveLength(2)
+})
+test('confirmRescue notifies each sender once', () => {
+  const s0 = fold(initialState(), rep('victim', { people: 3, landmark: 'mandir' }), rep('victim', { people: 3, landmark: 'mandir' }), rep('victim', { people: 3, landmark: 'mandir' }, { sender: 'u2' }))
+  const s = rescuedAt(s0, 3)
+  expect(s.notified).toBe(2); expect(s.outbox.filter(o => o.text === rescued('hi'))).toHaveLength(2)
+})
+test('after-rescue repeat from an already-notified sender → not notified again', () => {
+  const s0 = rescuedAt(fold(initialState(), rep('victim', { people: 3, landmark: 'mandir' })), 3)
+  const s = fold(s0, rep('victim', { people: 3, landmark: 'mandir' }))
+  expect(s.notified).toBe(1); expect(s.outbox.filter(o => o.text === rescued('hi'))).toHaveLength(1)
+})
+test('rescued radio on an unrelayed request sets its team', () => {
+  const s = fold(S, rep('radio', { status: 'rescued', landmark: 'mandir', people: 3, team: 'Charlie' }, { sender: 'Charlie' }))
+  expect(s.requests[0]).toMatchObject({ status: 'rescue_pending', team: 'Charlie' })
+})
+test('second same-count rescued radio → still rescue_pending', () => {
+  const s = fold(pending(), rep('radio', { status: 'rescued', landmark: 'mandir', people: 3 }, { sender: 'Bravo' }))
+  expect(s.requests).toHaveLength(1); expect(s.requests[0].status).toBe('rescue_pending')
+})
+test('different-count rescued radio on rescue_pending → count_mismatch, still rescue_pending', () => {
+  const s = fold(pending(), rep('radio', { status: 'rescued', landmark: 'mandir', people: 2 }, { sender: 'Bravo' }))
+  expect(s.requests).toHaveLength(1); expect(s.requests[0].status).toBe('rescue_pending')
+  expect(s.alerts.filter(a => a.kind === 'count_mismatch')).toHaveLength(1)
+})

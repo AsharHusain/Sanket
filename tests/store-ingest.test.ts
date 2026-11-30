@@ -35,6 +35,7 @@ test('unknown landmark, sector 2 said → sector centre, ring 300, askLandmark',
 test('unknown landmark, no sector → village centre, ring 600, triage kept', () => {
   const s = fold(initialState(), rep('victim', { people: 2, triage: 'RED', landmark: null }))
   expect([s.requests[0].lat, s.requests[0].lng]).toEqual(VILLAGE_CENTRE); expect(s.requests[0]).toMatchObject({ ringM: 600, sector: null, triage: 'RED' })
+  expect(s.outbox.map(o => o.text)).toContain(askLandmark('hi'))
 })
 test('same landmark different count → 2 requests + possible_duplicate', () => {
   const a = rep('victim', { people: 3, landmark: 'mandir' }), b = rep('victim', { people: 4, landmark: 'mandir' }, { sender: 'u2' })
