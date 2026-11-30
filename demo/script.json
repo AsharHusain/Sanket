@@ -1,0 +1,274 @@
+[
+  {
+    "clip": "01-victim.wav",
+    "channel": "victim",
+    "sender": "v1",
+    "fixture": {
+      "transcript": "Paani seedhi tak aa gaya, ghar mein teen log hain, dadi chal nahi sakti, mandir ke peeche wala ghar.",
+      "x": {
+        "language": "hi",
+        "people": 3,
+        "triage": "YELLOW",
+        "vulnerability": ["elderly"],
+        "vulnerability_note": "दादी चल नहीं सकती",
+        "hazard": "flood",
+        "need": "rescue",
+        "landmark": "mandir ke peeche",
+        "relation": "behind",
+        "sector": null,
+        "status": "open",
+        "confidence": 0.95,
+        "english": "Water has reached the stairs, there are three people in the house, grandmother cannot walk, house behind the temple.",
+        "team": null,
+        "deceased": 0,
+        "empty": false,
+        "person": null,
+        "destination": null
+      }
+    }
+  },
+  {
+    "clip": "02-victim.wav",
+    "channel": "victim",
+    "sender": "v2",
+    "fixture": {
+      "transcript": "Ambalathinte purakile veettil moonu peru kudungi.",
+      "x": {
+        "language": "ml",
+        "people": 3,
+        "triage": "YELLOW",
+        "vulnerability": [],
+        "vulnerability_note": null,
+        "hazard": null,
+        "need": "rescue",
+        "landmark": "Ambalathinte purakile",
+        "relation": "behind",
+        "sector": null,
+        "status": "open",
+        "confidence": 0.93,
+        "english": "Three people are trapped in the house behind the temple.",
+        "team": null,
+        "deceased": 0,
+        "empty": false,
+        "person": null,
+        "destination": null
+      }
+    }
+  },
+  {
+    "action": "relay",
+    "landmark": "temple"
+  },
+  {
+    "clip": "03-radio.wav",
+    "channel": "radio",
+    "sender": "Bravo",
+    "fixture": {
+      "transcript": "Bravo, mandir wale ghar se teen log nikal liye. Over.",
+      "x": {
+        "language": "hi",
+        "people": 3,
+        "triage": "GREEN",
+        "vulnerability": [],
+        "vulnerability_note": null,
+        "hazard": null,
+        "need": null,
+        "landmark": "mandir wale ghar",
+        "relation": null,
+        "sector": null,
+        "status": "rescued",
+        "confidence": 0.95,
+        "english": "Bravo, rescued three people from the house by the temple. Over.",
+        "team": "Bravo",
+        "deceased": 0,
+        "empty": false,
+        "person": null,
+        "destination": null
+      }
+    }
+  },
+  {
+    "action": "confirmRescue",
+    "landmark": "temple"
+  },
+  {
+    "clip": "04-radio.wav",
+    "channel": "radio",
+    "sender": "Charlie",
+    "fixture": {
+      "transcript": "Charlie... [static] ...school... do log...",
+      "x": {
+        "language": "hi",
+        "people": 2,
+        "triage": "YELLOW",
+        "vulnerability": [],
+        "vulnerability_note": null,
+        "hazard": null,
+        "need": null,
+        "landmark": "school",
+        "relation": null,
+        "sector": null,
+        "status": "open",
+        "confidence": 0.3,
+        "english": "Charlie... [static] ...school... two people...",
+        "team": "Charlie",
+        "deceased": 0,
+        "empty": false,
+        "person": null,
+        "destination": null
+      }
+    }
+  },
+  {
+    "clip": "05-radio.wav",
+    "channel": "radio",
+    "sender": "Alpha",
+    "fixture": {
+      "transcript": "Alpha, school khali hai. Over.",
+      "x": {
+        "language": "hi",
+        "people": 0,
+        "triage": "GREEN",
+        "vulnerability": [],
+        "vulnerability_note": null,
+        "hazard": null,
+        "need": null,
+        "landmark": "school",
+        "relation": null,
+        "sector": null,
+        "status": "open",
+        "confidence": 0.95,
+        "english": "Alpha, the school is empty. Over.",
+        "team": "Alpha",
+        "deceased": 0,
+        "empty": true,
+        "person": null,
+        "destination": null
+      }
+    }
+  },
+  {
+    "clip": "06-radio.wav",
+    "channel": "radio",
+    "sender": "Alpha",
+    "fixture": {
+      "transcript": "School mein ek aadmi mila. Over.",
+      "x": {
+        "language": "hi",
+        "people": 1,
+        "triage": "YELLOW",
+        "vulnerability": [],
+        "vulnerability_note": null,
+        "hazard": null,
+        "need": "rescue",
+        "landmark": "school",
+        "relation": "inside",
+        "sector": null,
+        "status": "open",
+        "confidence": 0.95,
+        "english": "Found one man inside the school. Over.",
+        "team": "Alpha",
+        "deceased": 0,
+        "empty": false,
+        "person": null,
+        "destination": null
+      }
+    }
+  },
+  {
+    "clip": "07-radio.wav",
+    "channel": "radio",
+    "sender": "Alpha",
+    "fixture": {
+      "transcript": "Alpha, buzurg mahila, hari saree, mandir ke paas mili, district hospital bheji. Over.",
+      "x": {
+        "language": "hi",
+        "people": 1,
+        "triage": "YELLOW",
+        "vulnerability": ["elderly"],
+        "vulnerability_note": null,
+        "hazard": null,
+        "need": null,
+        "landmark": "mandir ke paas",
+        "relation": "near",
+        "sector": null,
+        "status": "rescued",
+        "confidence": 0.95,
+        "english": "Alpha, elderly woman in a green saree found near the temple, sent to district hospital. Over.",
+        "team": "Alpha",
+        "deceased": 0,
+        "empty": false,
+        "person": {
+          "age_band": "elderly",
+          "gender": "f",
+          "clothing": ["green", "saree"]
+        },
+        "destination": "district hospital"
+      }
+    }
+  },
+  {
+    "clip": "08-family.wav",
+    "channel": "family",
+    "sender": "f1",
+    "fixture": {
+      "transcript": "Meri maa, 65 saal, hari saree, mandir ke paas thi.",
+      "x": {
+        "language": "hi",
+        "people": 1,
+        "triage": "YELLOW",
+        "vulnerability": ["elderly"],
+        "vulnerability_note": null,
+        "hazard": null,
+        "need": null,
+        "landmark": "mandir ke paas",
+        "relation": "near",
+        "sector": null,
+        "status": "open",
+        "confidence": 0.95,
+        "english": "My mother, 65 years old, in a green saree, was near the temple.",
+        "team": null,
+        "deceased": 0,
+        "empty": false,
+        "person": {
+          "age_band": "elderly",
+          "gender": "f",
+          "clothing": ["green", "saree"]
+        },
+        "destination": null
+      }
+    }
+  },
+  {
+    "action": "confirmMatch",
+    "landmark": "temple"
+  },
+  {
+    "clip": "09-ask.wav",
+    "channel": "ask",
+    "sender": "c1",
+    "fixture": {
+      "transcript": "Sector 3 mein kitne log abhi bhi phase hain?",
+      "x": {
+        "language": "hi",
+        "people": null,
+        "triage": "YELLOW",
+        "vulnerability": [],
+        "vulnerability_note": null,
+        "hazard": null,
+        "need": null,
+        "landmark": null,
+        "relation": null,
+        "sector": 3,
+        "status": "open",
+        "confidence": 0.98,
+        "english": "How many people are still trapped in Sector 3?",
+        "team": null,
+        "deceased": 0,
+        "empty": false,
+        "person": null,
+        "destination": null
+      }
+    }
+  }
+]
