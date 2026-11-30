@@ -68,3 +68,8 @@
   .legend { display: none; }
   .reply p { font-size: 22px; }
 }
+
+/* Standard OSM tiles turned into a dark HUD base map. */
+.osm-dark {
+  filter: invert(1) hue-rotate(185deg) brightness(0.8) contrast(1.1) saturate(0.45);
+}

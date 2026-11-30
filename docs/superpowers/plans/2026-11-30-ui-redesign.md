@@ -5,7 +5,7 @@
 > **Direction changed (2026-11-30):** the user chose **Option B, the surveillance HUD** (Person of Interest reference). It's on the canvas as the `Machine` board at https://claude.ai/artifact/SecKahBfJFZVgmzhjFdVZH.
 > - It replaces the "survey sheet" palette, type and card treatment below.
 > - Tokens live in `src/ui/styles/tokens.css`. Fonts are Jost, Share Tech Mono and Anek (native scripts).
-> - The map is CARTO Dark Matter tiles (OpenStreetMap data): `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png`.
+> - The map is standard OpenStreetMap tiles (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`) made dark with a CSS filter on `.osm-dark`. CARTO now returns an "API KEY REQUIRED" tile.
 > - Triage colours are RED `#ff3b4a`, YELLOW `#f5c518`, GREEN `#2bd47d`, BLACK `#e8eef0` (dashed white) and GREY `#9aa7ad`.
 > - The task split, interfaces, tests and QA steps below still apply.
 

@@ -65,9 +65,9 @@ export function MapView({ state }: MapViewProps) {
     <div className="map-container">
       <MapContainer center={VILLAGE_CENTRE} zoom={15} className="leaflet-root">
         <TileLayer
-          attribution="&copy; OpenStreetMap contributors &copy; CARTO"
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-          subdomains="abcd"
+          attribution="&copy; OpenStreetMap contributors"
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          className="osm-dark"
         />
         <Nudge />
 
