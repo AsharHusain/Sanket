@@ -60,6 +60,7 @@ export function useDemo(
     try {
       const t0 = Date.now()
       dispatch({ type: 'reset', seed: seed as SeedRequest[], now: t0 })
+      await waitForQuiet()
       for (const step of script as Step[]) {
         if ('clip' in step) {
           const { blob, hasClip } = await fetchClip(`/demo/clips/${step.clip}`)

@@ -166,7 +166,7 @@ export default function App() {
     <div className="app-shell">
       <TopBar
         onMic={handleMic}
-        onDemo={() => void demo.play()}
+        onDemo={() => { ttsAbortRef.current?.abort(); void demo.play() }}
         activeChannel={activeChannel}
         demoRunning={demo.running}
         offline={offline}

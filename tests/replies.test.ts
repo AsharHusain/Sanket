@@ -38,3 +38,16 @@ test('en phrases survive the 3-word cap', () => {
   const po = { names: { hi: 'डाकघर', ml: 'പോസ്റ്റ് ഓഫീസ്', bn: 'ডাকঘর', en: 'post office' } }
   expect(readBack('en', 2, null, landmarkPhrase('en', po, 'behind'))).toContain('behind post office')
 })
+
+test('landmarkPhrase never exceeds the 3-word read-back cap', () => {
+  for (const lm of landmarks as Landmark[]) for (const lang of ['hi', 'ml', 'bn', 'en'] as const) for (const rel of ['behind', 'near', 'front', 'inside'] as const)
+    expect(wordCount(landmarkPhrase(lang, lm, rel))).toBeLessThanOrEqual(3)
+})
+test('landmarkPhrase drops the relation when it would overflow', () => {
+  const bus = (landmarks as Landmark[]).find(l => l.id === 'bus_stand')!
+  expect(landmarkPhrase('hi', bus, 'behind')).toBe('बस स्टैंड')
+})
+test('relayBrief caps a long note', () => {
+  const note = Array.from({ length: 12 }, (_, i) => `w${i}`).join(' ')
+  expect(wordCount(relayBrief('Bravo', temple, 'behind', 3, note))).toBeLessThan(20)
+})
