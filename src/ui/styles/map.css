@@ -12,8 +12,10 @@
 .leaflet-tooltip.hud-tip { background: #000; color: var(--white); border: 1px solid var(--edge); border-radius: 0; box-shadow: none; font: 12px var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
 .leaflet-tooltip.hud-tip::before { display: none; }
 .leaflet-tooltip.hud-tip strong { font-family: var(--font-ui); letter-spacing: 0.12em; }
-.leaflet-tooltip.sector-label { background: transparent; border: 0; box-shadow: none; color: #6b808a; font: 600 20px var(--font-ui); letter-spacing: 0.2em; text-transform: uppercase; pointer-events: none; }
-.leaflet-tooltip.sector-label::before { display: none; }
+.sector-label span { position: absolute; left: 10px; top: 8px; white-space: nowrap; color: #8fa3ac; font: 600 15px var(--font-ui); letter-spacing: 0.2em; text-transform: uppercase; pointer-events: none; }
+/* Zoom control lives top-right so the intercept box owns the top-left corner. */
+.map-container .leaflet-top.leaflet-left { left: auto; right: 12px; }
+.pin-left .pin-tag { left: auto; right: 48px; }
 
 /* Frame tick rails and overlays */
 .tick-l, .tick-r { position: absolute; top: 0; bottom: 0; width: 8px; z-index: 1000; pointer-events: none; background: repeating-linear-gradient(to bottom, #3a4c55 0 1px, transparent 1px 22px); }

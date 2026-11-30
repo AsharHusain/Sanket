@@ -30,7 +30,7 @@ vi.mock('react-leaflet', () => {
     Tooltip: passthrough('Tooltip'),
     Marker: passthrough('Marker'),
     Polyline: passthrough('Polyline'),
-    useMap: () => ({ panBy: () => {} }),
+    useMap: () => ({ panBy: () => {}, fitBounds: () => {} }),
   }
 })
 

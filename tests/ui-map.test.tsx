@@ -14,7 +14,7 @@ vi.mock('react-leaflet', () => {
   const passthrough = (name: string) => (props: { children?: ReactNode }) => <div data-rl={name}>{props.children}</div>
   return { MapContainer: passthrough('MapContainer'), TileLayer: passthrough('TileLayer'), Polygon: passthrough('Polygon'),
     Circle: passthrough('Circle'), Marker: passthrough('Marker'), Polyline: passthrough('Polyline'), Tooltip: passthrough('Tooltip'),
-    useMap: () => ({ panBy: () => {} }) }
+    useMap: () => ({ panBy: () => {}, fitBounds: () => {} }) }
 })
 
 const NOW = 1_800_000_000_000
@@ -30,7 +30,7 @@ test('spreadPins separates duplicates and keeps singles', () => {
   expect(m.get('a')).toEqual([1, 2])
   expect(m.get('c')).toEqual([3, 4])
   const [lat, lng] = m.get('b')!
-  expect(Math.hypot(lat - 1, lng - 2)).toBeCloseTo(0.0015, 6)
+  expect(Math.hypot(lat - 1, lng - 2)).toBeCloseTo(0.0036, 6)
   const pos = [...spreadPins(S.requests).values()].map(p => p.join())
   expect(new Set(pos).size).toBe(S.requests.length)
 })

@@ -6,7 +6,6 @@ import {
   landmarkLabel,
   LANG_CODE,
   LANG_NAME,
-  mergeBadge,
   STATUS_LABEL,
   TRIAGE_COLOUR,
   TRIAGE_LABEL,
@@ -47,7 +46,6 @@ export function Card({ request, state, dispatch }: CardProps) {
   const reports = request.reportIds
     .map(id => state.reports.find(r => r.id === id))
     .filter((r): r is Report => !!r)
-  const badge = mergeBadge(request, state.reports)
   const alerts = state.alerts.filter(a => a.reportIds.some(id => request.reportIds.includes(id)))
   const matches = state.matches.filter(m => !m.confirmed && request.reportIds.includes(m.reportId))
 
@@ -101,7 +99,7 @@ export function Card({ request, state, dispatch }: CardProps) {
             {reports.length > 0 && (
               <>
                 <dt>Sources</dt>
-                <dd>{`${reports.length} // ${langs.join(' + ')}${badge ? ` // ${badge}` : ''}`}</dd>
+                <dd>{`${reports.length} // ${langs.join(' + ')}`}</dd>
               </>
             )}
             <dt>Team</dt>
