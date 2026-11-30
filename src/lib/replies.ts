@@ -1,6 +1,19 @@
-import type { Lang, Relation, SectorId } from './types'
+import type { Landmark, Lang, Relation, SectorId } from './types'
 
 const REL_HI = { behind: 'के पीछे', near: 'के पास', front: 'के सामने', inside: 'में' }
+
+// TODO native-speaker check (ml, bn)
+const REL: Record<Lang, Record<NonNullable<Relation>, string>> = {
+  hi: REL_HI,
+  ml: { behind: 'പിന്നിൽ', near: 'അടുത്ത്', front: 'മുന്നിൽ', inside: 'ഉള്ളിൽ' },
+  bn: { behind: 'পিছনে', near: 'কাছে', front: 'সামনে', inside: 'ভিতরে' },
+  en: { behind: 'behind the', near: 'near the', front: 'in front of the', inside: 'inside the' },
+}
+export const landmarkPhrase = (lang: Lang, lm: Pick<Landmark, 'names'>, rel: Relation | null) => {
+  const name = lm.names[lang]
+  if (!rel) return name
+  return lang === 'en' ? `${REL.en[rel]} ${name}` : `${name} ${REL[lang][rel]}`
+}
 
 interface T {
   readBack: (n: number, note: string | null, lm: string) => string
@@ -55,7 +68,7 @@ const T: Record<Lang, T> = {
   },
 }
 
-export const readBack = (lang: Lang, people: number, note: string | null, landmarkPhrase: string) => T[lang].readBack(people, note, landmarkPhrase.split(/\s+/).filter(Boolean).slice(0, 3).join(' '))
+export const readBack = (lang: Lang, people: number, note: string | null, landmarkPhrase: string) => T[lang].readBack(people, note?.split(/\s+/).filter(Boolean).slice(0, 5).join(' ') ?? null, landmarkPhrase.split(/\s+/).filter(Boolean).slice(0, 3).join(' '))
 export const askLandmark = (lang: Lang) => T[lang].askLandmark
 export const askLanguage = () => 'कौनसी भाषा? Which language?'
 export const askSector = (lang: Lang) => T[lang].askSector

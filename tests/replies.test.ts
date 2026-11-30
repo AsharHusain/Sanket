@@ -1,7 +1,7 @@
 import { test, expect } from 'vitest'
 import landmarks from '../data/landmarks.json'
 import type { Landmark } from '../src/lib/types'
-import { readBack, askLandmark, askLanguage, askSector, relayBrief, rescued, familyFound, familyNone, sectorAnswer, silencePrompt, wordCount } from '../src/lib/replies'
+import { landmarkPhrase, readBack, askLandmark, askLanguage, askSector, relayBrief, rescued, familyFound, familyNone, sectorAnswer, silencePrompt, wordCount } from '../src/lib/replies'
 
 const temple = (landmarks as Landmark[]).find(l => l.id === 'temple')!
 test('read-back', () => expect(readBack('hi',3,'दादी चल नहीं सकती','मंदिर के पीछे')).toBe("3 लोग, दादी चल नहीं सकती, मंदिर के पीछे। टीम को बता दिया। गलत हो तो 'गलत' बोलिए।"))
@@ -22,4 +22,14 @@ test('readBack trims landmark phrase to 3 words', () => {
   const s = readBack('hi', 3, 'दादी चल नहीं सकती', 'mandir ke peeche wala ghar')
   expect(s).toBe("3 लोग, दादी चल नहीं सकती, mandir ke peeche। टीम को बता दिया। गलत हो तो 'गलत' बोलिए।")
   expect(wordCount(s)).toBeLessThan(20)
+})
+test('landmarkPhrase', () => {
+  expect(landmarkPhrase('hi', temple, 'behind')).toBe('मंदिर के पीछे')
+  expect(landmarkPhrase('ml', temple, 'behind')).toBe('അമ്പലം പിന്നിൽ')
+  expect(landmarkPhrase('en', temple, null)).toBe('temple')
+})
+test('readBack caps note at 5 words', () => {
+  const s = readBack('hi', 3, 'a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12', 'मंदिर के पीछे')
+  expect(wordCount(s)).toBeLessThan(20)
+  expect(s).toContain('a1 a2 a3 a4 a5,'); expect(s).not.toContain('a6')
 })

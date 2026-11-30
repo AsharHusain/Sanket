@@ -8,9 +8,9 @@ import type { Report, State } from '../src/lib/types'
 const fold = (s: State, ...rs: Report[]) => rs.reduce((a, report) => reduce(a, { type: 'report', report }), s)
 
 test('SOS with elder → one RED pin at temple, 50 m, read-back queued', () => {
-  const s = fold(initialState(), rep('victim', { people: 3, vulnerability: ['elderly'], vulnerability_note: 'दादी चल नहीं सकती', landmark: 'mandir ke peeche' }))
+  const s = fold(initialState(), rep('victim', { people: 3, vulnerability: ['elderly'], vulnerability_note: 'दादी चल नहीं सकती', landmark: 'mandir ke peeche', relation: 'behind' }))
   expect(s.requests).toHaveLength(1); expect(s.requests[0]).toMatchObject({ landmarkId: 'temple', triage: 'RED', ringM: 50, sector: 1, people: 3 })
-  expect(s.outbox[0].text).toBe(readBack('hi', 3, 'दादी चल नहीं सकती', 'mandir ke peeche'))
+  expect(s.outbox[0].text).toBe("3 लोग, दादी चल नहीं सकती, मंदिर के पीछे। टीम को बता दिया। गलत हो तो 'गलत' बोलिए।")
 })
 test('Malayalam duplicate merges', () => {
   const s = fold(initialState(),
@@ -69,3 +69,11 @@ test('drainOutbox moves outbox to spoken', () => {
   expect(s.outbox).toHaveLength(0); expect(s.spoken).toHaveLength(1)
 })
 test('reduce does not mutate input', () => { const s0 = initialState(); const snap = structuredClone(s0); reduce(s0, { type: 'report', report: rep('victim', { people: 1, landmark: 'school' }) }); expect(s0).toEqual(snap) })
+test('ml read-back is all native script', () => {
+  const s = fold(initialState(), rep('victim', { people: 3, landmark: 'Ambalathinte purakile', relation: 'behind', language: 'ml' }))
+  expect(s.outbox[0].text).not.toMatch(/[A-Za-z]/)
+})
+test('unmatched landmark reads back the raw phrase', () => {
+  const s = fold(initialState(), rep('victim', { people: 3, landmark: 'blue gate' }))
+  expect(s.outbox[0].text).toBe(readBack('hi', 3, null, 'blue gate'))
+})

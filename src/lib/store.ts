@@ -2,7 +2,7 @@ import type { Action, Lang, Landmark, Report, SeedRequest, State } from './types
 import { haversineM, sectorCentre, sectorOf, VILLAGE_CENTRE } from './geo.ts'
 import { isCorrection, matchLandmark, parseCount } from './text.ts'
 import { familyMatches, parseSector, sectorStats } from './query.ts'
-import { askLandmark, askLanguage, askSector, familyFound, familyNone, readBack, relayBrief, rescued, sectorAnswer } from './replies.ts'
+import { askLandmark, askLanguage, askSector, familyFound, familyNone, landmarkPhrase, readBack, relayBrief, rescued, sectorAnswer } from './replies.ts'
 import landmarks from '../../data/landmarks.json'
 import teams from '../../data/teams.json'
 
@@ -117,7 +117,7 @@ function ingest(s: State, report: Report): State {
     }
     if (victim) {
       if (!rescuedHit) {
-        if (x.language) say(readBack(lang, people, x.vulnerability_note, x.landmark ?? ''))
+        if (x.language) say(readBack(lang, people, x.vulnerability_note, lm ? landmarkPhrase(lang, lm, x.relation) : x.landmark ?? ''))
         else say(askLanguage(), 'hi')
         st.lastBySender[report.sender] = reqId!
       }
