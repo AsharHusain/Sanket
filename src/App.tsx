@@ -169,6 +169,8 @@ export default function App() {
         onDemo={() => { ttsAbortRef.current?.abort(); void demo.play() }}
         activeChannel={activeChannel}
         demoRunning={demo.running}
+        demoStep={demo.step}
+        demoTotal={demo.total}
         offline={offline}
       />
       <main className="main-layout">

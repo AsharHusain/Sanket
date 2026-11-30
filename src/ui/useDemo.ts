@@ -49,6 +49,7 @@ export function useDemo(
   state: State,
 ) {
   const [running, setRunning] = useState(false)
+  const [step, setStep] = useState(0)
   const runningRef = useRef(false)
   const stateRef = useRef(state)
   stateRef.current = state
@@ -61,7 +62,9 @@ export function useDemo(
       const t0 = Date.now()
       dispatch({ type: 'reset', seed: seed as SeedRequest[], now: t0 })
       await waitForQuiet()
-      for (const step of script as Step[]) {
+      const steps = script as Step[]
+      for (const [i, step] of steps.entries()) {
+        setStep(i + 1)
         if ('clip' in step) {
           const { blob, hasClip } = await fetchClip(`/demo/clips/${step.clip}`)
           if (hasClip) await playAudioBlob(blob)
@@ -78,9 +81,10 @@ export function useDemo(
       }
     } finally {
       runningRef.current = false
+      setStep(0)
       setRunning(false)
     }
   }, [dispatch, offline, waitForQuiet])
 
-  return { running, play }
+  return { running, play, step, total: (script as Step[]).length }
 }
