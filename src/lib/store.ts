@@ -180,9 +180,12 @@ export function reduce(s: State, a: Action): State {
   if (a.type === 'reset') return initialState(a.seed, a.now)
   if (a.type === 'drainOutbox') return { ...s, spoken: [...s.spoken, ...s.outbox], outbox: [] }
   if (a.type === 'report') {
-    if (a.report.channel === 'victim' || a.report.channel === 'radio' || isGrey(a.report)) return ingest(s, a.report)
-    if (a.report.channel === 'ask') return handleAsk(s, a.report)
-    if (a.report.channel === 'family') return handleFamily(s, a.report)
+    const r = a.report
+    // A usable question or family description goes to its handler even when the extraction is unsure
+    // (a question has no head-count, so models score it low); only an unusable call becomes a GREY callback card.
+    if (r.channel === 'ask' && (!isGrey(r) || parseSector(r.transcript) !== null)) return handleAsk(s, r)
+    if (r.channel === 'family' && (!isGrey(r) || r.x.person !== null)) return handleFamily(s, r)
+    return ingest(s, r)
   }
   if (a.type === 'relay') return relay(s, a.requestId)
   if (a.type === 'correct') return correct(s, a.requestId, a.people, a.lang)

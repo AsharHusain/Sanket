@@ -30,6 +30,7 @@ function makeCallbackReport(channel: Channel, sender: string): Report {
  */
 export default function App() {
   const [state, dispatch] = useReducer(reduce, undefined, () => initialState(seed as SeedRequest[], Date.now()))
+  if (import.meta.env.DEV) (window as unknown as { __sanket: unknown }).__sanket = state // QA hook, dev builds only
   const [activeChannel, setActiveChannel] = useState<Channel | null>(null)
   const offline = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('offline') === '1'
   const [liveServices, setLiveServices] = useState<string | null>(null)

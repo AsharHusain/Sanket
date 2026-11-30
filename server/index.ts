@@ -29,6 +29,12 @@ async function keyterms(): Promise<string[]> {
     return [...new Set(terms)].filter(s => s.length > 0 && s.length <= 64).slice(0, 50);
   } catch { return ['Alpha','Bravo','Charlie','temple','mandir','ambalam','school','palli koodam','church','palli']; }
 }
+async function llmHints(): Promise<string> {
+  try {
+    const [lms, teams] = await Promise.all(['data/landmarks.json','data/teams.json'].map(async path => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), 'utf8')) as Array<{names?:{en?:string};callSign?:string}>));
+    return `Known landmarks (English names): ${lms.map(l => l.names?.en).filter(Boolean).join(', ')}. Rescue call signs: ${teams.map(t => t.callSign).filter(Boolean).join(', ')}.`;
+  } catch { return 'Rescue call signs: Alpha, Bravo, Charlie.'; }
+}
 const extFor = (mime: string) => mime.includes('webm') ? 'webm' : mime.includes('wav') ? 'wav' : mime.includes('ogg') ? 'ogg' : mime.includes('mp4') ? 'm4a' : 'webm';
 async function sarvamStt(audio: Buffer, mime: string, terms: string[]) {
   if (!process.env.SARVAM_API_KEY) throw new Error('SARVAM_API_KEY missing');
@@ -89,19 +95,26 @@ async function anthropic(system: string, user: string): Promise<unknown> {
   return data.content?.find(c => c.type === 'tool_use')?.input;
 }
 
-// Groq's free tier, OpenAI-compatible tool calling.
+// Groq's free tier, OpenAI-compatible tool calling. Each model has its own 8K tokens/minute
+// allowance, so a 429 moves on to the next model instead of failing the report.
+const GROQ_MODELS = (process.env.GROQ_MODEL ?? 'openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b').split(',')
 async function groq(system: string, user: string): Promise<unknown> {
-  const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method:'POST', headers:{'content-type':'application/json',Authorization:`Bearer ${process.env.GROQ_API_KEY}`}, body:JSON.stringify({model:process.env.GROQ_MODEL ?? 'openai/gpt-oss-120b',temperature:0,messages:[{role:'system',content:system},{role:'user',content:user}],tools:[{type:'function',function:{name:'report',description:'Extract a structured rescue report',parameters:REPORT_SCHEMA}}],tool_choice:{type:'function',function:{name:'report'}}}) });
-  if (!r.ok) throw new Error(`Groq ${r.status}: ${await r.text()}`);
-  const data = await r.json() as {choices?: Array<{message?:{tool_calls?:Array<{function?:{arguments?:string}}>}}>};
-  const args = data.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
-  return args ? JSON.parse(args) : undefined;
+  let last = 'no Groq model configured'
+  for (const model of GROQ_MODELS) {
+    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method:'POST', headers:{'content-type':'application/json',Authorization:`Bearer ${process.env.GROQ_API_KEY}`}, body:JSON.stringify({model,temperature:0,messages:[{role:'system',content:system},{role:'user',content:user}],tools:[{type:'function',function:{name:'report',description:'Extract a structured rescue report',parameters:REPORT_SCHEMA}}],tool_choice:{type:'function',function:{name:'report'}}}) });
+    if (r.status === 429) { last = `Groq ${model} rate-limited`; continue }
+    if (r.status === 400) { const t = await r.text(); if (t.includes('tool_use_failed')) { last = `Groq ${model} produced an invalid report`; continue } throw new Error(`Groq ${model} 400: ${t}`) }
+    if (!r.ok) throw new Error(`Groq ${model} ${r.status}: ${await r.text()}`);
+    const data = await r.json() as {choices?: Array<{message?:{tool_calls?:Array<{function?:{arguments?:string}}>}}>};
+    const args = data.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
+    return args ? JSON.parse(args) : undefined;
+  }
+  throw new Error(last);
 }
 
 const llmName = () => process.env.ANTHROPIC_API_KEY ? 'Claude' : process.env.GROQ_API_KEY ? 'Groq' : null;
 async function llm(system: string, user: string): Promise<unknown> {
-  const hints = await keyterms();
-  system += `\nLandmark and rescue call-sign hints (match fuzzy/transliterated variants; keep landmark as spoken): ${hints.join(', ')}.`;
+  system += `\n${await llmHints()}`;
   if (process.env.ANTHROPIC_API_KEY) return anthropic(system, user);
   if (process.env.GROQ_API_KEY) return groq(system, user);
   throw new Error('ANTHROPIC_API_KEY or GROQ_API_KEY missing');

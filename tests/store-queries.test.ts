@@ -222,3 +222,12 @@ test('reset → initialState(seed, now), and spoken age is the seeded 22 min', (
   const r = rep('ask', {}, { transcript: 'Sector 3 mein kitne log abhi bhi phase hain?', at: NOW })
   expect(reduce(s, { type: 'report', report: r }).outbox.at(-1)?.text).toContain('सबसे पुरानी रिक्वेस्ट 22 मिनट')
 })
+
+test('a low-confidence question that names a sector is still answered, not filed as an incident', () => {
+  const s0 = initialState(seed as SeedRequest[], NOW)
+  const ask = rep('ask', { language: 'hi', triage: 'GREY', confidence: 0.3 }, { transcript: 'सेक्टर 3 में कितने लोग अभी भी फंसे हैं?', at: NOW })
+  const s1 = reduce(s0, { type: 'report', report: ask })
+  expect(s1.requests).toHaveLength(s0.requests.length)
+  expect(s1.flashSector).toBe(3)
+  expect(s1.outbox.at(-1)?.text).toContain('सेक्टर 3')
+})
