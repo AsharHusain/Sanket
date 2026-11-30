@@ -175,6 +175,7 @@ export default function App() {
         <MapView state={state} />
         <RightPanel state={state} dispatch={dispatch} />
       </main>
+      <div className="scanlines" aria-hidden="true" />
     </div>
   )
 }

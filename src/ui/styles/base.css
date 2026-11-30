@@ -1,0 +1,121 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: var(--void);
+  color: var(--white);
+  font-family: var(--font-ui);
+  line-height: 1.35;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+[lang='hi'],
+[lang='ml'],
+[lang='bn'] {
+  font-family: var(--font-native);
+}
+
+.app-shell {
+  position: relative;
+  display: grid;
+  grid-template-rows: 52px minmax(0, 1fr);
+  height: 100vh;
+  overflow: hidden;
+}
+
+.main-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  min-height: 0;
+}
+
+@media (max-width: 1100px) {
+  .app-shell {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .main-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: 60vh auto;
+  }
+}
+
+/* CRT scanlines and vignette over the whole console; never intercepts input. */
+.scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 40% 45%, transparent 55%, rgb(0 0 0 / 0.55));
+}
+
+/* Shared HUD pieces: black caps header over a white mono sub-bar. */
+.hud-box {
+  background: rgb(5 8 10 / 0.88);
+  border: 1px solid var(--edge);
+}
+
+.hud-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 5px 10px;
+  background: #000;
+  font: 600 13px var(--font-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hud-sub {
+  margin: 0;
+  padding: 3px 10px;
+  background: var(--white);
+  color: #000;
+  font: 13px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hud-btn {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--white);
+  background: var(--white);
+  color: #000;
+  font: 600 13px var(--font-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.hud-btn.ghost {
+  background: transparent;
+  color: var(--cyan);
+  border-color: var(--cyan);
+}
+
+.hud-btn.danger {
+  background: transparent;
+  color: var(--red);
+  border-color: var(--red);
+}
+
+.hud-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

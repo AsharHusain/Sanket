@@ -5,7 +5,7 @@ import seed from '../demo/seed.json'
 import script from '../demo/script.json'
 import { runScript } from '../src/lib/demo'
 import type { SeedRequest, State, Step } from '../src/lib/types'
-import { LANG_NAME, mergeBadge, TRIAGE_COLOUR } from '../src/ui/labels'
+import { clock, LANG_NAME, mergeBadge, STATUS_LABEL, TRIAGE_COLOUR } from '../src/ui/labels'
 import { MapView } from '../src/ui/MapView'
 import { RightPanel } from '../src/ui/RightPanel'
 import { TopBar } from '../src/ui/TopBar'
@@ -49,12 +49,14 @@ test('single report → no badge', () => {
 
 test('triage colours and language names', () => {
   expect(TRIAGE_COLOUR).toEqual({
-    RED: '#d32f2f',
-    YELLOW: '#f9a825',
-    GREEN: '#2e7d32',
-    BLACK: '#212121',
-    GREY: '#9e9e9e',
+    RED: '#ff3b4a',
+    YELLOW: '#f5c518',
+    GREEN: '#2bd47d',
+    BLACK: '#e8eef0',
+    GREY: '#9aa7ad',
   })
+  expect(STATUS_LABEL).toEqual({ open: 'Open', assigned: 'Team assigned', rescue_pending: 'Rescue pending', rescued: 'Rescued' })
+  expect(clock(new Date(2026, 10, 30, 19, 42, 7).getTime())).toBe('19:42:07')
   expect(LANG_NAME).toEqual({
     hi: 'Hindi',
     ml: 'Malayalam',
