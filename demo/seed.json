@@ -1,0 +1,30 @@
+[
+  {
+    "landmarkId": "bridge",
+    "sector": 3,
+    "lat": 9.31,
+    "lng": 76.604,
+    "ringM": 50,
+    "people": 2,
+    "triage": "RED",
+    "vulnerability": [],
+    "deceased": 0,
+    "status": "open",
+    "team": null,
+    "ageMin": 22
+  },
+  {
+    "landmarkId": "market",
+    "sector": 3,
+    "lat": 9.307,
+    "lng": 76.6,
+    "ringM": 50,
+    "people": 3,
+    "triage": "YELLOW",
+    "vulnerability": [],
+    "deceased": 0,
+    "status": "open",
+    "team": null,
+    "ageMin": 10
+  }
+]
