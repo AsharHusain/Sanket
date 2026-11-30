@@ -31,7 +31,9 @@ function correct(s: State, requestId: string, people: number, lang: Lang, to?: s
   const own = t && s.reports.find(x => r.reportIds.includes(x.id) && x.sender === t.sender)
   const l = t?.x.language ?? r.senders.find(x => x.reportId === own?.id)?.lang ?? lang
   const requests = s.requests.map((q, j) => j === i ? { ...q, people } : q)
-  const outbox = to ? [...s.outbox, { to, lang: l, text: readBack(l, people, t?.x.vulnerability_note ?? own?.x.vulnerability_note ?? null, t?.x.landmark ?? own?.x.landmark ?? '') }] : s.outbox
+  const src = t?.x.landmark != null ? t.x : own?.x
+  const lm = matchLandmark(src?.landmark ?? null)
+  const outbox = to ? [...s.outbox, { to, lang: l, text: readBack(l, people, t?.x.vulnerability_note ?? own?.x.vulnerability_note ?? null, lm ? landmarkPhrase(l, lm, src!.relation) : src?.landmark ?? '') }] : s.outbox
   return { ...s, requests, outbox }
 }
 
