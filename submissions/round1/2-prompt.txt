@@ -1,0 +1,44 @@
+Build a web prototype called Sanket: a voice-first rescue map for Indian floods. Everyone speaks, nobody types.
+
+Your users and their languages:
+1. Victims, often elders or their carers, sending an SOS in Hindi, Malayalam, Bengali or mixes like Hinglish and Manglish. Expect regional accents (Malayalam-accented Hindi), panic and rain noise.
+2. Rescue teams (NDRF, SDRF) on walkie-talkies: short Hindi and English phrases, call signs (Alpha, Bravo), "over", static.
+3. Families searching for a missing person, often unable to read.
+4. A control room officer asking questions in Hindi or English.
+
+Build:
+- One-page React app. A Leaflet/OpenStreetMap map of one demo village (Chengannur, Kerala) with 4 sector polygons.
+- landmarks.json: 15 landmarks with coordinates and local names (temple = mandir, ambalam; school = school, palli koodam).
+- Speech-to-text: Sarvam with language auto-detect, Whisper as fallback. Pass landmark names and call signs as vocabulary hints.
+- An LLM converts each transcript to JSON: language, people count, triage colour (RED, YELLOW, GREEN, BLACK, GREY), vulnerability (elderly, wheelchair, pregnant, child), hazard, need, landmark, status (open, assigned, rescued), confidence.
+- Text-to-speech for replies.
+- Top bar: four large mic buttons ("Victim SOS", "Rescue radio", "Family search", "Ask Sanket") and "Play demo", which plays every quoted user line below as a recorded clip with rain or static.
+- Right panel: open requests and a live transcript feed.
+
+The voice flow, step by step:
+1. Victim SOS. The user taps the mic. Recording stops after 2 seconds of silence. They say: "Paani seedhi tak aa gaya, ghar mein teen log hain, dadi chal nahi sakti, mandir ke peeche wala ghar." Screen: RED pin at the temple (an elder who can't walk raises priority).
+2. Read-back. Sanket says in the caller's language: "Sandesh mil gaya. Teen log, dadi chal nahi sakti, mandir ke peeche. Team aa rahi hai. Galat ho toh 'galat' boliye."
+3. Cross-language duplicate. A neighbour says in Malayalam: "Ambalathinte purakile veettil moonu peru kudungi." Same landmark and count, so it merges into the existing pin. Screen: a "2 reports, Hindi + Malayalam" badge, and no new pin.
+4. Relay. On the Rescue radio panel, Sanket speaks a Hindi brief: "Bravo, mandir ke peeche teen log, ek buzurg chal nahi sakti. Over." The status becomes assigned and the pin gets a team tag.
+5. Rescue. Radio: "Bravo, mandir wale ghar se teen log nikal liye. Over." After the control room taps confirm, the pin turns green. Both senders get a voice note in their own language: "Aapke log bacha liye gaye. Yeh sandesh aage mat bhejiye." A "forwards stopped: 2" counter appears.
+6. Family search. "Meri maa, 65 saal, hari saree, mandir ke paas thi." Screen: the top 3 matching reports, each with its reason. Sanket says: "Ek milti-julti report mili, district hospital bheji gayi. Volunteer pushti karke call karega."
+7. Ask Sanket. "Sector 3 mein kitne log abhi bhi phase hain?" Counted from data, not the LLM: "Sector 3 mein paanch log, do critical, sabse purani request 22 minute ki." The sector flashes.
+
+What the product says or shows back:
+Spoken replies are under 20 words, in the speaker's language, and always repeat the people count and the landmark. Pins use triage colours and a confidence ring (50 m for an exact landmark, 300 m when only the sector is known). Every card plays its original audio and shows the transcript and an English translation.
+
+Noise, accents, mixed languages and misheard input:
+- Mixed languages: transcribe as spoken; reply in the caller's main language.
+- Numbers in any language count the same: teen, moonu, tin, three = 3.
+- Unsure language: ask "Kaunsi bhasha? Which language?" in both languages.
+- Radio static: use browser noise suppression and strip "over", "copy" and call signs. Example: "Charlie... [static] ...school... do log..." becomes a GREY "needs human listen" card with the audio. Never drop a report.
+- Misheard facts: if the caller says "Galat, chaar log hain", update only the people count and read it back.
+- Unknown landmark: fuzzy-match transliterations. If nothing matches, pin at the sector centre with a wide ring and ask: "Paas mein koi school ya mandir hai?"
+- Silence: after 8 seconds prompt once, then log for callback.
+- Interruptions: if the user talks over Sanket, stop and listen.
+- Bad AI output: if the JSON is invalid, retry once, then create a GREY card.
+- Network drop: queue recordings, upload later.
+- Contradictions: "School khali hai" versus "School mein ek aadmi mila" raises a yellow alert. Keep both reports.
+- Deaths and family matches always need a human tap.
+
+Acceptance test: "Play demo" produces one merged bilingual pin, an assigned-then-rescued request with two voice replies, one GREY card, one contradiction alert, one family match and one correct spoken answer.

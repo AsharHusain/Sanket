@@ -1,0 +1,16 @@
+The problem:
+When floods, landslides or building collapses hit India, rescuers, trapped victims and searching families are all talking, but nobody joins their voices together. In the 2018 Kerala floods, 45,587 rescue requests reached one portal. About a quarter were duplicates, and pleas kept circulating for days after people had been rescued. After the 2023 Balasore train crash, families from four states went hospital to hospital while over 150 bodies stayed unidentified. Control rooms work from scribbled notes, teams search the same area twice, and urgent requests get lost.
+
+Who has it, where and how often:
+District disaster control rooms, NDRF and SDRF teams, local volunteers, and the people they are trying to reach, especially elders and people with disabilities who can't get out on their own. It happens every monsoon in Assam, Bihar, Kerala and the Himalayan states, and all year round in building collapses, fires and crowd crushes. The first 72 hours decide who survives, and they are the most chaotic.
+
+The voice-first product:
+Sanket is a live rescue map built only from what people say.
+1. Rescuers keep using their radios. Sanket listens to the control room channel and turns "School ke peeche do log dabe hain, ek ki saans chal rahi hai" ("Two people trapped behind the school, one is breathing") into a red pin: 2 trapped, 1 critical. Placed from the spoken landmark, no address needed.
+2. Victims call a helpline or send a voice note in any language: "Paani seedhi tak aa gaya, ghar mein teen log hain, dadi chal nahi sakti" ("Water is up the stairs, three of us are inside, Grandma can't walk"). Sanket maps it, raises its priority and reads it aloud to the nearest team in their language.
+3. When a team reports the rescue, Sanket closes the request and sends a voice note back to whoever raised it: rescued, stop forwarding.
+4. Families describe missing people by voice: "Meri maa, 65 saal, hari saree, mandir ke paas thi" ("My mother, 65, green saree, was near the temple"). Sanket matches this against rescuer reports such as "elderly woman, green saree, sent to district hospital". A volunteer confirms it before the family gets a call.
+5. Sanket merges duplicate reports, flags unanswered requests and sectors that have gone silent, and writes a situation report every 15 minutes. A commander can ask "Sector 3 mein kitne log abhi bhi phase hain?" ("How many people are still trapped in Sector 3?") and get a spoken answer.
+
+Why voice comes first:
+In a disaster, nobody can type. Rescuers wear gloves and carry stretchers. Victims are standing in water or trapped under rubble, in the dark, with a dying battery. Families are panicking, and many can't read or write. Radio, phone calls and voice notes are already how everyone communicates in a disaster, and Sanket keeps it that way. It listens to rescuers, victims and families together, in their own languages, and turns their words into one shared picture of who needs help and where.

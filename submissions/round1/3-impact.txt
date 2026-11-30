@@ -1,0 +1,17 @@
+Who benefits, and roughly how many:
+First, people trapped in floods and collapses who cannot get out alone. India has 13.8 crore people over 60 and 2.68 crore people with disabilities, 45% of whom cannot read. In disasters, people with disabilities die at twice the general rate, and floods alone kill about 1,600 Indians every year. Second, their families: after the Balasore train crash, families from four states searched hospital to hospital for days. Third, the responders: district control room staff, NDRF and SDRF teams, and volunteers. In the 2018 Kerala floods alone, 54,933 volunteers handled 45,587 help requests, mostly by hand in spreadsheets and WhatsApp groups.
+
+What changes compared with today:
+Today a grandmother who cannot walk depends on someone typing her plea correctly, and on that plea not getting lost among thousands of forwards. With Sanket, she or a neighbour speaks once in Malayalam or Hindi, hears it read back, and hears again when a team is assigned and when she is rescued. Rescuers keep talking on their radios. They no longer stop to write, and they stop searching the same house twice, because the Hindi report and the Malayalam report become one pin. Control rooms see one live map instead of scribbled notes, and get a spoken answer to "how many are still trapped in Sector 3?" Families describe a missing person by voice in their own language and get a call back, instead of walking from morgue to morgue.
+
+How you'd know it worked:
+We would run Sanket beside the usual paper process during a district mock drill, which NDRF already holds every year with state agencies, and compare the two. Targets:
+- Time from a spoken SOS to a team being assigned: under 10 minutes, measured against the paper process.
+- Duplicate dispatches: under 5%, compared with roughly 25% duplicate requests in Kerala 2018.
+- Every report heard becomes a card or a GREY "needs human listen" card. Zero lost.
+- At least 90% of victims get a voice reply when their request is closed.
+- Family searches: a confirmed match within 6 hours instead of days.
+- Responders' trust: at least 8 in 10 drill commanders say they would use it in a real event.
+
+The main risk:
+Sanket mishears something that matters. A wrong landmark sends a team to the wrong house. A wrong "rescued" closes a real plea and tells people to stop forwarding it. A wrong family match causes real grief. Our safeguards: every pin shows its confidence and the original audio; unclear reports stay grey until a person listens; a request closes only when the landmark and people count match and a control room officer taps to confirm; and deaths and family matches always need human confirmation. A second risk is access: official radio channels need government approval. So we start with the helpline and WhatsApp voice notes, which need no permission, and use drills to earn the trust needed to connect to radio.
