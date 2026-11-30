@@ -56,10 +56,10 @@ export function TopBar({
         ))}
       </div>
       <div className="rail-spacer" />
-      {offline ? (
+      {liveServices === '' ? (
+        <span className="rail-ro rail-warn" role="status">Keys not set // demo</span>
+      ) : offline ? (
         <span className="rail-ro">Offline // scripted</span>
-      ) : liveServices === '' ? (
-        <span className="rail-ro rail-warn" role="status">Live // no API keys: scripted fallback</span>
       ) : (
         <span className="rail-ro">{`Live // ${liveServices ?? 'checking'}`}</span>
       )}

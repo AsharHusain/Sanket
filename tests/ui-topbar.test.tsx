@@ -29,5 +29,6 @@ test('offline readout', () => {
 
 test('live readout names connected services, warns when none', () => {
   expect(renderToString(<TopBar onMic={() => {}} onDemo={() => {}} liveServices="Sarvam + Groq" />)).toContain('Live // Sarvam + Groq')
-  expect(renderToString(<TopBar onMic={() => {}} onDemo={() => {}} liveServices="" />)).toContain('no API keys')
+  expect(renderToString(<TopBar onMic={() => {}} onDemo={() => {}} liveServices="" />)).toContain('Keys not set')
+  expect(renderToString(<TopBar onMic={() => {}} onDemo={() => {}} offline liveServices="" />)).toContain('Keys not set')
 })

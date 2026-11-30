@@ -32,15 +32,16 @@ export default function App() {
   const [state, dispatch] = useReducer(reduce, undefined, () => initialState(seed as SeedRequest[], Date.now()))
   if (import.meta.env.DEV) (window as unknown as { __sanket: unknown }).__sanket = state // QA hook, dev builds only
   const [activeChannel, setActiveChannel] = useState<Channel | null>(null)
-  const offline = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('offline') === '1'
+  const forcedOffline = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('offline') === '1'
   const [liveServices, setLiveServices] = useState<string | null>(null)
+  const offline = forcedOffline || liveServices === '' // no API keys → scripted demo
   useEffect(() => {
-    if (offline) return
+    if (forcedOffline) return
     fetch('/api/health')
       .then(r => r.json() as Promise<{ stt: string[]; llm: string | null; tts: string | null }>)
       .then(h => setLiveServices([...new Set([...h.stt, h.llm, h.tts].filter(Boolean))].join(' + ')))
       .catch(() => setLiveServices(''))
-  }, [offline])
+  }, [forcedOffline])
 
   const speakingRef = useRef(false)
   const drainingRef = useRef(false)
