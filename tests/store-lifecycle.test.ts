@@ -74,12 +74,16 @@ test('"Galat, chaar log hain" → people 4 only, read-back says 4', () => {
   expect(s.requests).toHaveLength(1)
   expect(s.requests[0]).toMatchObject({ people: 4, triage: S.requests[0].triage, landmarkId: S.requests[0].landmarkId })
   expect(s.reports).toHaveLength(3); expect(s.requests[0].reportIds).toContain(s.reports[2].id)
-  expect(s.outbox.at(-1)).toMatchObject({ to: S.requests[0].senders[1].reportId, lang: 'hi', text: readBack('hi', 4, 'दादी चल नहीं सकती', 'mandir ke peeche') })
+  expect(s.outbox.at(-1)).toMatchObject({ to: s.reports[2].id, lang: 'hi', text: readBack('hi', 4, 'दादी चल नहीं सकती', 'mandir ke peeche') })
 })
 test('correction without number → people unchanged, read-back repeated', () => {
   const s = fold(S, rep('victim', {}, { sender: 'u1', transcript: 'Galat hai' }))
   expect(s.requests).toHaveLength(1); expect(s.requests[0].people).toBe(3)
-  expect(s.outbox.at(-1)!.text).toBe(readBack('hi', 3, 'दादी चल नहीं सकती', 'mandir ke peeche'))
+  expect(s.outbox.at(-1)).toMatchObject({ to: s.reports[2].id, text: readBack('hi', 3, 'दादी चल नहीं सकती', 'mandir ke peeche') })
+})
+test('UI correct action → read-back to last sender', () => {
+  const s = reduce(S, { type: 'correct', requestId: id, people: 5, lang: 'hi' })
+  expect(s.requests[0].people).toBe(5); expect(s.outbox.at(-1)!.to).toBe(S.requests[0].senders[1].reportId)
 })
 test('correction from unknown sender → normal ingestion', () => {
   const s = fold(S, rep('victim', { people: 2, landmark: 'school' }, { sender: 'u9', transcript: 'galat, do log school' }))

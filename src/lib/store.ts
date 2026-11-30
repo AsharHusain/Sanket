@@ -19,11 +19,12 @@ const isEmpty = (r: Report) => r.channel === 'radio' && r.x.empty
 const isOccupied = (r: Report) => !isEmpty(r) && !(r.channel === 'radio' && r.x.status === 'rescued') && (r.x.people ?? 0) >= 1
 const LIVE = ['open', 'assigned', 'rescue_pending']
 
-// people := n, then read the request back (in `lang`) to its last sender
-function correct(s: State, requestId: string, people: number, lang: Lang): State {
+// people := n, then read the request back (in `lang`) to `to` (default: its last sender)
+function correct(s: State, requestId: string, people: number, lang: Lang, to?: string): State {
   const i = s.requests.findIndex(r => r.id === requestId)
   if (i < 0) return s
-  const r = s.requests[i], first = s.reports.find(x => x.id === r.reportIds[0]), to = r.senders.at(-1)?.reportId
+  const r = s.requests[i], first = s.reports.find(x => x.id === r.reportIds[0])
+  to ??= r.senders.at(-1)?.reportId
   const requests = s.requests.map((q, j) => j === i ? { ...q, people } : q)
   const outbox = to ? [...s.outbox, { to, lang, text: readBack(lang, people, first?.x.vulnerability_note ?? null, first?.x.landmark ?? '') }] : s.outbox
   return { ...s, requests, outbox }
@@ -52,7 +53,7 @@ function ingest(s: State, report: Report): State {
   if (prevId && s.requests.some(r => r.id === prevId)) {
     const requests = s.requests.map(r => r.id === prevId ? { ...r, reportIds: [...r.reportIds, report.id] } : r)
     const cur = s.requests.find(r => r.id === prevId)!
-    return correct({ ...s, reports: [...s.reports, report], requests }, prevId, parseCount(report.transcript) ?? cur.people, lang)
+    return correct({ ...s, reports: [...s.reports, report], requests }, prevId, parseCount(report.transcript) ?? cur.people, lang, report.id)
   }
   const st: State = { ...s, reports: [...s.reports, report], requests: [...s.requests], alerts: [...s.alerts], outbox: [...s.outbox], lastBySender: { ...s.lastBySender } }
   const say = (text: string, l = lang) => st.outbox.push({ to: report.id, lang: l, text } as Spoken)
