@@ -1,7 +1,8 @@
 import type { Action, Lang, Landmark, Report, SeedRequest, State } from './types.ts'
 import { haversineM, sectorCentre, sectorOf, VILLAGE_CENTRE } from './geo.ts'
 import { isCorrection, matchLandmark, parseCount } from './text.ts'
-import { askLandmark, askLanguage, readBack, relayBrief, rescued } from './replies.ts'
+import { familyMatches, parseSector, sectorStats } from './query.ts'
+import { askLandmark, askLanguage, askSector, familyFound, familyNone, readBack, relayBrief, rescued, sectorAnswer } from './replies.ts'
 import landmarks from '../../data/landmarks.json'
 import teams from '../../data/teams.json'
 
@@ -139,9 +140,47 @@ function ingest(s: State, report: Report): State {
   return st
 }
 
+function handleAsk(s: State, report: Report): State {
+  const lang = report.x.language ?? 'hi'
+  const sector = parseSector(report.transcript)
+  const reports = [...s.reports, report]
+  if (sector !== null) {
+    const { people, critical, oldestMin } = sectorStats(s, sector, report.at)
+    return {
+      ...s,
+      reports,
+      flashSector: sector,
+      outbox: [...s.outbox, { to: report.id, lang, text: sectorAnswer(lang, sector, people, critical, oldestMin) }],
+    }
+  }
+  return {
+    ...s,
+    reports,
+    outbox: [...s.outbox, { to: report.id, lang, text: askSector(lang) }],
+  }
+}
+
+function handleFamily(s: State, report: Report): State {
+  const lang = report.x.language ?? 'hi'
+  const hits = familyMatches(s, report)
+  const top = hits[0]
+  const topReport = top && top.score >= 3 ? s.reports.find(r => r.id === top.reportId) : undefined
+  const text = top && top.score >= 3 ? familyFound(lang, topReport?.x.destination ?? '') : familyNone(lang)
+  return {
+    ...s,
+    reports: [...s.reports, report],
+    matches: [...s.matches, ...hits],
+    outbox: [...s.outbox, { to: report.id, lang, text }],
+  }
+}
+
 export function reduce(s: State, a: Action): State {
   if (a.type === 'drainOutbox') return { ...s, spoken: [...s.spoken, ...s.outbox], outbox: [] }
-  if (a.type === 'report' && (a.report.channel === 'victim' || a.report.channel === 'radio')) return ingest(s, a.report)
+  if (a.type === 'report') {
+    if (a.report.channel === 'victim' || a.report.channel === 'radio' || isGrey(a.report)) return ingest(s, a.report)
+    if (a.report.channel === 'ask') return handleAsk(s, a.report)
+    if (a.report.channel === 'family') return handleFamily(s, a.report)
+  }
   if (a.type === 'relay') return relay(s, a.requestId)
   if (a.type === 'correct') return correct(s, a.requestId, a.people, a.lang)
   if (a.type === 'confirmRescue') {
@@ -156,5 +195,6 @@ export function reduce(s: State, a: Action): State {
     }
   }
   if (a.type === 'confirmDeath') return { ...s, requests: s.requests.map(q => q.id === a.requestId ? { ...q, triage: 'BLACK' } : q) }
+  if (a.type === 'confirmMatch') return { ...s, matches: s.matches.map(m => m.id === a.matchId ? { ...m, confirmed: true } : m) }
   return s
 }
