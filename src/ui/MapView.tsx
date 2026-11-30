@@ -24,7 +24,7 @@ export function MapView({ state }: MapViewProps) {
           const flashing = sec.id === state.flashSector
           return (
             <Polygon
-              key={sec.id}
+              key={`${sec.id}-${flashing}`}
               positions={sec.polygon}
               pathOptions={{
                 color: flashing ? '#ff6f00' : '#455a64',

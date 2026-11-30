@@ -1,13 +1,33 @@
-import { expect, test } from 'vitest'
+import { isValidElement, type ReactElement, type ReactNode } from 'react'
+import { expect, test, vi } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import seed from '../demo/seed.json'
 import script from '../demo/script.json'
 import { runScript } from '../src/lib/demo'
 import type { SeedRequest, State, Step } from '../src/lib/types'
 import { LANG_NAME, mergeBadge, TRIAGE_COLOUR } from '../src/ui/labels'
+import { MapView } from '../src/ui/MapView'
 import { RightPanel } from '../src/ui/RightPanel'
 import { TopBar } from '../src/ui/TopBar'
 import { Card } from '../src/ui/Card'
+
+vi.mock('react-leaflet', () => {
+  const passthrough =
+    (name: string) =>
+    (props: { pathOptions?: { className?: string }; children?: ReactNode }) => (
+      <div data-rl={name} data-class={props.pathOptions?.className ?? ''}>
+        {props.children}
+      </div>
+    )
+  return {
+    MapContainer: passthrough('MapContainer'),
+    TileLayer: passthrough('TileLayer'),
+    Polygon: passthrough('Polygon'),
+    Circle: passthrough('Circle'),
+    CircleMarker: passthrough('CircleMarker'),
+    Tooltip: passthrough('Tooltip'),
+  }
+})
 
 const NOW = 1_800_000_000_000
 const S = runScript(script as Step[], seed as SeedRequest[], NOW)
@@ -100,4 +120,35 @@ test('transcript feed is newest first', () => {
   expect(askIdx).toBeGreaterThan(-1)
   expect(firstIdx).toBeGreaterThan(-1)
   expect(askIdx).toBeLessThan(firstIdx)
+})
+
+test('map view remounts flashing sector polygon with sector-flash class', () => {
+  const html = renderToString(<MapView state={S} />)
+  expect(html).toContain('data-rl="Polygon" data-class="sector-flash"')
+
+  const getPolygonKeys = (state: State) => {
+    const root = MapView({ state })
+    const mapEl = (root.props as { children: ReactNode }).children
+    const raw = isValidElement<{ children?: ReactNode }>(mapEl) ? mapEl.props.children : []
+    const mapChildren = (Array.isArray(raw) ? raw : [raw]).flat(2)
+    return mapChildren
+      .filter((el): el is ReactElement<{ pathOptions?: { className?: string } }> =>
+        isValidElement(el) && typeof el.key === 'string' && /^[1-4]-(true|false)$/.test(el.key),
+      )
+      .map(el => ({ key: el.key, className: el.props.pathOptions?.className ?? '' }))
+  }
+
+  expect(getPolygonKeys({ ...S, flashSector: null })).toEqual([
+    { key: '1-false', className: '' },
+    { key: '2-false', className: '' },
+    { key: '3-false', className: '' },
+    { key: '4-false', className: '' },
+  ])
+
+  expect(getPolygonKeys(S)).toEqual([
+    { key: '1-false', className: '' },
+    { key: '2-false', className: '' },
+    { key: '3-true', className: 'sector-flash' },
+    { key: '4-false', className: '' },
+  ])
 })
