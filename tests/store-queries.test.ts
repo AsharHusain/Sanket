@@ -212,3 +212,13 @@ test('ask and family GREY reports create open GREY request with empty outbox', (
   expect(famReq.status).toBe('open')
   expect(famReq.reportIds).toEqual([famGrey.id])
 })
+
+const noIds = (s: ReturnType<typeof initialState>) => ({ ...s, requests: s.requests.map(({ id, ...r }) => r) })
+
+test('reset → initialState(seed, now), and spoken age is the seeded 22 min', () => {
+  const dirty = reduce(initialState(seed as SeedRequest[], NOW - 9e6), { type: 'report', report: rep('ask', {}, { transcript: 'Sector 3 mein kitne log?', at: NOW - 9e6 }) })
+  const s = reduce(dirty, { type: 'reset', seed: seed as SeedRequest[], now: NOW })
+  expect(noIds(s)).toEqual(noIds(initialState(seed as SeedRequest[], NOW)))
+  const r = rep('ask', {}, { transcript: 'Sector 3 mein kitne log abhi bhi phase hain?', at: NOW })
+  expect(reduce(s, { type: 'report', report: r }).outbox.at(-1)?.text).toContain('सबसे पुरानी रिक्वेस्ट 22 मिनट')
+})

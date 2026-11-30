@@ -34,7 +34,8 @@ export interface State {
 export type Action =
   | { type: 'report'; report: Report } | { type: 'relay'; requestId: string } | { type: 'confirmRescue'; requestId: string }
   | { type: 'correct'; requestId: string; people: number; lang: Lang } | { type: 'confirmDeath'; requestId: string }
-  | { type: 'confirmMatch'; matchId: string } | { type: 'drainOutbox' };
+  | { type: 'confirmMatch'; matchId: string } | { type: 'drainOutbox' }
+  | { type: 'reset'; seed: SeedRequest[]; now: number };
 export type SeedRequest = Omit<Request, 'id' | 'createdAt' | 'reportIds' | 'senders'> & { ageMin: number };
 export type Step =
   | { clip: string; channel: Channel; sender: string; fixture: { transcript: string; x: Extraction } }
