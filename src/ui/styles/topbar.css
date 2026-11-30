@@ -21,3 +21,5 @@
 .rail-play:disabled{background:transparent;color:var(--white);cursor:not-allowed}
 @media (max-width:1100px){.rail-mark span,.rail-ro:not(.rail-clock){display:none}}
 @media (max-width:760px){.rail{overflow-x:auto}.rail-ticks{display:none}}
+
+.rail-warn{color:var(--red)}

@@ -11,6 +11,8 @@ export interface TopBarProps {
   demoStep?: number
   demoTotal?: number
   offline?: boolean
+  /** Connected voice services from /api/health, e.g. "Sarvam + Groq"; empty string = none configured. */
+  liveServices?: string | null
 }
 
 const CHANNELS: Array<{ channel: Channel; label: string }> = [
@@ -26,7 +28,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
  * Top rail: wordmark, four voice channels, mode readout, wall clock, demo progress and Play.
  */
 export function TopBar({
-  onMic, onDemo, activeChannel = null, demoRunning = false, demoStep = 0, demoTotal = 12, offline = false,
+  onMic, onDemo, activeChannel = null, demoRunning = false, demoStep = 0, demoTotal = 12, offline = false, liveServices = null,
 }: TopBarProps) {
   const busy = activeChannel !== null || demoRunning
   const [now, setNow] = useState(() => Date.now())
@@ -54,7 +56,13 @@ export function TopBar({
         ))}
       </div>
       <div className="rail-spacer" />
-      <span className="rail-ro">{offline ? 'Offline // scripted' : 'Live // Sarvam + Claude'}</span>
+      {offline ? (
+        <span className="rail-ro">Offline // scripted</span>
+      ) : liveServices === '' ? (
+        <span className="rail-ro rail-warn" role="status">Live // no API keys: scripted fallback</span>
+      ) : (
+        <span className="rail-ro">{`Live // ${liveServices ?? 'checking'}`}</span>
+      )}
       <span className="rail-ro rail-clock">{clock(now)}</span>
       <div className="rail-ticks" role="img" aria-label={`Demo step ${step} of ${demoTotal}`}>
         {Array.from({ length: demoTotal }, (_, i) => <i key={i} className={i < step ? 'on' : undefined} />)}

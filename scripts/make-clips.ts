@@ -16,7 +16,7 @@ if (!clips.length) throw new Error(`No clip steps found in ${scriptPath}`);
 await mkdir(outDir, { recursive:true });
 
 for (const step of clips) {
-  const response = await fetch(baseUrl, { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({text:step.fixture.transcript,lang:step.fixture.x.language ?? 'hi'}) });
+  const response = await fetch(baseUrl, { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({text:step.fixture.transcript.replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim(),lang:step.fixture.x.language ?? 'hi'}) });
   if (!response.ok) throw new Error(`TTS failed for ${step.clip}: ${response.status} ${await response.text()}`);
   const voice = resolve(outDir, `${step.clip}.voice.wav`);
   const target = resolve(outDir, basename(step.clip));

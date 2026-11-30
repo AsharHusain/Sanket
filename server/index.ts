@@ -42,46 +42,69 @@ async function sarvamStt(audio: Buffer, mime: string, terms: string[]) {
   if (!r.ok) throw new Error(`Sarvam STT ${r.status}: ${await r.text()}`);
   return await r.json() as { transcript?: string; language_code?: string | null };
 }
+// Whisper over the OpenAI-compatible API: Groq's free tier first, then OpenAI.
+const whisperProvider = () => process.env.GROQ_API_KEY
+  ? { name: 'Groq', url: 'https://api.groq.com/openai/v1/audio/transcriptions', key: process.env.GROQ_API_KEY, model: 'whisper-large-v3' }
+  : process.env.OPENAI_API_KEY
+    ? { name: 'OpenAI', url: 'https://api.openai.com/v1/audio/transcriptions', key: process.env.OPENAI_API_KEY, model: 'whisper-1' }
+    : null;
 async function whisper(audio: Buffer, mime: string, terms: string[]) {
-  if (!process.env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY missing');
+  const p = whisperProvider();
+  if (!p) throw new Error('GROQ_API_KEY or OPENAI_API_KEY missing');
   const ext = extFor(mime);
   const form = new FormData();
   form.append('file', new Blob([new Uint8Array(audio).buffer as ArrayBuffer], { type: mime || 'audio/webm' }), `recording.${ext}`);
-  form.append('model', 'whisper-1');
+  form.append('model', p.model);
   form.append('response_format', 'verbose_json');
   form.append('prompt', terms.join(', '));
-  const r = await fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, body: form });
-  if (!r.ok) throw new Error(`Whisper ${r.status}: ${await r.text()}`);
+  const r = await fetch(p.url, { method: 'POST', headers: { Authorization: `Bearer ${p.key}` }, body: form });
+  if (!r.ok) throw new Error(`${p.name} Whisper ${r.status}: ${await r.text()}`);
   return await r.json() as { text?: string; language?: string };
 }
-async function anthropic(system: string, user: string): Promise<unknown> {
-  if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY missing');
-  const hints = await keyterms();
-  system += `\nLandmark and rescue call-sign hints (match fuzzy/transliterated variants; keep landmark as spoken): ${hints.join(', ')}.`;
-  const schema = { type: 'object', required: [...EXTRACTION_KEYS], properties: {
-    language: { anyOf: [{ type:'string', enum:['hi','ml','bn','en'] },{type:'null'}] },
-    people:{ anyOf:[{type:'integer',minimum:0},{type:'null'}] },
-    triage:{type:'string',enum:['RED','YELLOW','GREEN','BLACK','GREY']},
-    vulnerability:{type:'array',items:{type:'string',enum:['elderly','wheelchair','pregnant','child']}},
-    vulnerability_note:{type:['string','null']},
-    hazard:{type:['string','null']},
-    need:{type:['string','null']},
-    landmark:{type:['string','null']},
-    relation:{anyOf:[{type:'string',enum:['behind','near','front','inside']},{type:'null'}]},
-    sector:{anyOf:[{type:'integer',enum:[1,2,3,4]},{type:'null'}]},
-    status:{type:'string',enum:['open','assigned','rescued']},
-    confidence:{type:'number',minimum:0,maximum:1},
-    english:{type:'string'},
-    team:{type:['string','null']},
-    deceased:{type:'integer',minimum:0},
-    empty:{type:'boolean'},
-    person:{anyOf:[{type:'object',required:['age_band','gender','clothing'],properties:{age_band:{anyOf:[{type:'string',enum:['child','adult','elderly']},{type:'null'}]},gender:{anyOf:[{type:'string',enum:['f','m']},{type:'null'}]},clothing:{type:'array',items:{type:'string'}}},additionalProperties:false},{type:'null'}]},
-    destination:{type:['string','null']},
+const REPORT_SCHEMA = { type: 'object', required: [...EXTRACTION_KEYS], properties: {
+  language: { anyOf: [{ type:'string', enum:['hi','ml','bn','en'] },{type:'null'}] },
+  people:{ anyOf:[{type:'integer',minimum:0},{type:'null'}] },
+  triage:{type:'string',enum:['RED','YELLOW','GREEN','BLACK','GREY']},
+  vulnerability:{type:'array',items:{type:'string',enum:['elderly','wheelchair','pregnant','child']}},
+  vulnerability_note:{type:['string','null']},
+  hazard:{type:['string','null']},
+  need:{type:['string','null']},
+  landmark:{type:['string','null']},
+  relation:{anyOf:[{type:'string',enum:['behind','near','front','inside']},{type:'null'}]},
+  sector:{anyOf:[{type:'integer',enum:[1,2,3,4]},{type:'null'}]},
+  status:{type:'string',enum:['open','assigned','rescued']},
+  confidence:{type:'number',minimum:0,maximum:1},
+  english:{type:'string'},
+  team:{type:['string','null']},
+  deceased:{type:'integer',minimum:0},
+  empty:{type:'boolean'},
+  person:{anyOf:[{type:'object',required:['age_band','gender','clothing'],properties:{age_band:{anyOf:[{type:'string',enum:['child','adult','elderly']},{type:'null'}]},gender:{anyOf:[{type:'string',enum:['f','m']},{type:'null'}]},clothing:{type:'array',items:{type:'string'}}},additionalProperties:false},{type:'null'}]},
+  destination:{type:['string','null']},
   }, additionalProperties:false };
-  const r = await fetch('https://api.anthropic.com/v1/messages', { method:'POST', headers:{'content-type':'application/json','x-api-key':process.env.ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01'}, body:JSON.stringify({model:process.env.ANTHROPIC_MODEL ?? 'claude-sonnet-5-5',max_tokens:1024,system,messages:[{role:'user',content:user}],tools:[{name:'report',description:'Extract a structured rescue report',input_schema:schema}],tool_choice:{type:'tool',name:'report'}}) });
+
+async function anthropic(system: string, user: string): Promise<unknown> {
+  const r = await fetch('https://api.anthropic.com/v1/messages', { method:'POST', headers:{'content-type':'application/json','x-api-key':process.env.ANTHROPIC_API_KEY!,'anthropic-version':'2023-06-01'}, body:JSON.stringify({model:process.env.ANTHROPIC_MODEL ?? 'claude-sonnet-5-5',max_tokens:1024,system,messages:[{role:'user',content:user}],tools:[{name:'report',description:'Extract a structured rescue report',input_schema:REPORT_SCHEMA}],tool_choice:{type:'tool',name:'report'}}) });
   if (!r.ok) throw new Error(`Anthropic ${r.status}: ${await r.text()}`);
   const data = await r.json() as {content?: Array<{type:string;input?:unknown}>};
   return data.content?.find(c => c.type === 'tool_use')?.input;
+}
+
+// Groq's free tier, OpenAI-compatible tool calling.
+async function groq(system: string, user: string): Promise<unknown> {
+  const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method:'POST', headers:{'content-type':'application/json',Authorization:`Bearer ${process.env.GROQ_API_KEY}`}, body:JSON.stringify({model:process.env.GROQ_MODEL ?? 'openai/gpt-oss-120b',temperature:0,messages:[{role:'system',content:system},{role:'user',content:user}],tools:[{type:'function',function:{name:'report',description:'Extract a structured rescue report',parameters:REPORT_SCHEMA}}],tool_choice:{type:'function',function:{name:'report'}}}) });
+  if (!r.ok) throw new Error(`Groq ${r.status}: ${await r.text()}`);
+  const data = await r.json() as {choices?: Array<{message?:{tool_calls?:Array<{function?:{arguments?:string}}>}}>};
+  const args = data.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
+  return args ? JSON.parse(args) : undefined;
+}
+
+const llmName = () => process.env.ANTHROPIC_API_KEY ? 'Claude' : process.env.GROQ_API_KEY ? 'Groq' : null;
+async function llm(system: string, user: string): Promise<unknown> {
+  const hints = await keyterms();
+  system += `\nLandmark and rescue call-sign hints (match fuzzy/transliterated variants; keep landmark as spoken): ${hints.join(', ')}.`;
+  if (process.env.ANTHROPIC_API_KEY) return anthropic(system, user);
+  if (process.env.GROQ_API_KEY) return groq(system, user);
+  throw new Error('ANTHROPIC_API_KEY or GROQ_API_KEY missing');
 }
 async function tts(text: string, language: Lang): Promise<Buffer> {
   if (!process.env.SARVAM_API_KEY) throw new Error('SARVAM_API_KEY missing');
@@ -96,27 +119,34 @@ async function tts(text: string, language: Lang): Promise<Buffer> {
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
+    if (req.method === 'GET' && url.pathname === '/api/health') {
+      const stt = [process.env.SARVAM_API_KEY && 'Sarvam', whisperProvider()?.name].filter(Boolean);
+      return json(res, 200, { stt, llm: llmName(), tts: process.env.SARVAM_API_KEY ? 'Sarvam' : null });
+    }
     if (req.method !== 'POST') return json(res, 405, { error: 'POST required' });
     if (url.pathname === '/api/stt') {
       const audio = await body(req);
       if (!audio.length) return json(res, 400, { error: 'Audio body is empty' });
       const mime = String(req.headers['content-type'] ?? 'audio/webm').split(';')[0];
       const terms = await keyterms();
+      const errors: string[] = [];
       try {
         const result = await sarvamStt(audio, mime, terms);
         if (result.transcript?.trim()) return json(res, 200, { transcript: result.transcript, language: lang(result.language_code) });
-      } catch { /* Sarvam failure/empty transcript falls back to Whisper. */ }
+        errors.push('Sarvam returned an empty transcript');
+      } catch (e) { errors.push(e instanceof Error ? e.message : 'Sarvam failed'); } // falls back to Whisper
       try {
         const result = await whisper(audio, mime, terms);
         if (!result.text?.trim()) throw new Error('Whisper returned an empty transcript');
         const code = result.language?.toLowerCase();
         return json(res, 200, { transcript: result.text, language: lang(code) });
-      } catch (e) { return json(res, 502, { error: e instanceof Error ? e.message : 'Speech recognition failed' }); }
+      } catch (e) { errors.push(e instanceof Error ? e.message : 'Whisper failed'); }
+      return json(res, 502, { error: errors.join(' | ') });
     }
     if (url.pathname === '/api/extract') {
       const input = JSON.parse((await body(req)).toString('utf8')) as {transcript?:unknown;channel?:unknown;language?:unknown};
       if (typeof input.transcript !== 'string' || !['victim','radio','family','ask'].includes(String(input.channel)) || !(input.language === null || input.language === undefined || lang(input.language))) return json(res, 400, {error:'Invalid transcript, channel, or language'});
-      const output = await extract(input.transcript, input.channel as Channel, lang(input.language), anthropic);
+      const output = await extract(input.transcript, input.channel as Channel, lang(input.language), llm);
       return json(res, 200, output);
     }
     if (url.pathname === '/api/tts') {

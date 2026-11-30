@@ -27,5 +27,5 @@ export async function extract(transcript: string, channel: Channel, language: La
   for (let attempt = 0; attempt < 2; attempt++) {
     try { const result = validate(await call(system, transcript)); if (result) return result; } catch { /* retry once */ }
   }
-  return greyExtraction(transcript);
+  return { ...greyExtraction(transcript), language }; // keep the STT language so replies stay in the caller's tongue
 }

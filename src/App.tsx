@@ -32,6 +32,14 @@ export default function App() {
   const [state, dispatch] = useReducer(reduce, undefined, () => initialState(seed as SeedRequest[], Date.now()))
   const [activeChannel, setActiveChannel] = useState<Channel | null>(null)
   const offline = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('offline') === '1'
+  const [liveServices, setLiveServices] = useState<string | null>(null)
+  useEffect(() => {
+    if (offline) return
+    fetch('/api/health')
+      .then(r => r.json() as Promise<{ stt: string[]; llm: string | null; tts: string | null }>)
+      .then(h => setLiveServices([...new Set([...h.stt, h.llm, h.tts].filter(Boolean))].join(' + ')))
+      .catch(() => setLiveServices(''))
+  }, [offline])
 
   const speakingRef = useRef(false)
   const drainingRef = useRef(false)
@@ -172,6 +180,7 @@ export default function App() {
         demoStep={demo.step}
         demoTotal={demo.total}
         offline={offline}
+        liveServices={liveServices}
       />
       <main className="main-layout">
         <MapView state={state} />

@@ -84,6 +84,7 @@ export function MapView({ state }: MapViewProps) {
             <Polygon
               key={`${sec.id}-${flashing}`}
               positions={sec.polygon}
+              className={flashing ? 'sector-flash' : undefined}
               pathOptions={{
                 color: flashing ? '#6cc7e8' : '#2f4650',
                 weight: flashing ? 3 : 1.5,
