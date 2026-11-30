@@ -3,8 +3,11 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "dev": "node --env-file=.env server/index.ts & vite",
+    "dev": "node --env-file-if-exists=.env server/index.ts & vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run"
   },
@@ -20,5 +23,8 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11"
   }
 }

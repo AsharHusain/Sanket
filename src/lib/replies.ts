@@ -1,4 +1,4 @@
-import type { Lang, Landmark, Relation, SectorId } from './types'
+import type { Lang, Relation, SectorId } from './types'
 
 const REL_HI = { behind: 'के पीछे', near: 'के पास', front: 'के सामने', inside: 'में' }
 
@@ -55,11 +55,11 @@ const T: Record<Lang, T> = {
   },
 }
 
-export const readBack = (lang: Lang, people: number, note: string | null, landmarkPhrase: string) => T[lang].readBack(people, note, landmarkPhrase)
+export const readBack = (lang: Lang, people: number, note: string | null, landmarkPhrase: string) => T[lang].readBack(people, note, landmarkPhrase.split(/\s+/).filter(Boolean).slice(0, 3).join(' '))
 export const askLandmark = (lang: Lang) => T[lang].askLandmark
 export const askLanguage = () => 'कौनसी भाषा? Which language?'
 export const askSector = (lang: Lang) => T[lang].askSector
-export const relayBrief = (team: string, lm: Landmark, rel: Relation, people: number, note: string | null) =>
+export const relayBrief = (team: string, lm: { names: { hi: string } }, rel: Relation, people: number, note: string | null) =>
   `${team}, ${lm.names.hi} ${REL_HI[rel ?? 'near']} ${people} लोग${note ? `, ${note}` : ''}। Over.`
 export const rescued = (lang: Lang) => T[lang].rescued
 export const familyFound = (lang: Lang, destination: string) => T[lang].familyFound(destination)

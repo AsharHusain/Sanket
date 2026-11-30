@@ -21,13 +21,13 @@ export function haversineM(a: Pt, b: Pt): number {
   return 2 * 6371000 * Math.asin(Math.sqrt(h))
 }
 
-const polys = sectors as { id: SectorId; polygon: Pt[] }[]
+export const SECTORS = sectors as { id: SectorId; polygon: Pt[] }[]
 
 export function sectorOf(lat: number, lng: number): SectorId | null {
-  return polys.find(s => pointInPolygon([lat, lng], s.polygon))?.id ?? null
+  return SECTORS.find(s => pointInPolygon([lat, lng], s.polygon))?.id ?? null
 }
 
 export function sectorCentre(id: SectorId): Pt {
-  const p = polys.find(s => s.id === id)!.polygon
+  const p = SECTORS.find(s => s.id === id)!.polygon
   return [p.reduce((a, v) => a + v[0], 0) / p.length, p.reduce((a, v) => a + v[1], 0) / p.length]
 }

@@ -2,19 +2,21 @@ import landmarks from '../../data/landmarks.json'
 import teams from '../../data/teams.json'
 import type { Landmark } from './types'
 
-const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean)
+const norm = (s: string) => s.toLowerCase().replace(/[\u200c\u200d]/g, '').replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean)
 
 // index = number - 1; romanized + native script for hi, ml, bn, en
 const WORDS = [
-  'ek one एक ഒന്ന് onnu এক', 'do two दो രണ്ട് randu dui দুই', 'teen three तीन മൂന്ന് moonu tin তিন',
+  'ek one एक ഒന്ന് onnu এক', 'do two दो രണ്ട് randu dui দুই', 'teen three तीन മൂന്ന് moonu moonnu tin তিন',
   'chaar char four चार നാല് naalu চার', 'paanch panch five पांच पाँच അഞ്ച് anju পাঁচ', 'chhe chhah six छह छः ആറ് aaru chhoy ছয়',
   'saat sat seven सात ഏഴ് ezhu সাত', 'aath aat eight आठ എട്ട് ettu আট', 'nau noy nine नौ ഒമ്പത് ombathu নয়', 'das dosh ten दस പത്ത് pathu দশ',
-].reduce<Record<string, number>>((m, row, i) => { row.split(' ').forEach(w => (m[w] = i + 1)); return m }, {})
+].reduce((m, row, i) => { row.split(' ').forEach(w => m.set(w, i + 1)); return m }, new Map<string, number>())
+
+const ZEROS = [0x30, 0x966, 0x9e6, 0xd66] // ASCII, Devanagari, Bengali, Malayalam
 
 export function parseCount(s: string): number | null {
   for (const t of norm(s)) {
-    if (/^\d+$/.test(t)) return +t
-    if (WORDS[t]) return WORDS[t]
+    if (/^\p{Nd}+$/u.test(t)) return +[...t].map(c => { const cp = c.codePointAt(0)!; return cp - ZEROS.filter(z => z <= cp).pop()! }).join('')
+    const n = WORDS.get(t); if (n) return n
   }
   return null
 }
@@ -33,7 +35,7 @@ function lev(a: string, b: string): number {
 export function matchLandmark(phrase: string | null): Landmark | null {
   if (!phrase) return null
   const words = norm(phrase)
-  let best: { lm: Landmark; len: number; dist: number } | null = null
+  let best: { lm: Landmark; score: number; dist: number } | null = null
   for (const lm of landmarks as Landmark[])
     for (const alias of lm.aliases) {
       const aw = norm(alias), a = aw.join(' ')
@@ -41,12 +43,13 @@ export function matchLandmark(phrase: string | null): Landmark | null {
       for (let i = 0; i + aw.length <= words.length; i++)
         dist = Math.min(dist, lev(a, words.slice(i, i + aw.length).join(' ')))
       if (dist > Math.floor(a.length / 5)) continue
-      if (!best || a.length > best.len || (a.length === best.len && dist < best.dist)) best = { lm, len: a.length, dist }
+      const score = a.length - dist
+      if (!best || score > best.score || (score === best.score && dist < best.dist)) best = { lm, score, dist }
     }
   return best?.lm ?? null
 }
 
-const SIGNS = (teams as { id: string }[]).map(t => t.id)
+const SIGNS = (teams as { callSign: string }[]).map(t => t.callSign)
 const RADIO = new RegExp(`\\b(over|copy|roger|${SIGNS.join('|')})\\b[\\s,.;:!?]*`, 'gi')
 
 export function cleanRadio(t: string): { text: string; callSign: string | null } {
@@ -56,5 +59,5 @@ export function cleanRadio(t: string): { text: string; callSign: string | null }
   return { text, callSign }
 }
 
-const CORRECTIONS = ['galat', 'गलत', 'thettu', 'തെറ്റ്', 'bhul', 'ভুল', 'wrong']
+const CORRECTIONS = ['galat', 'गलत', 'thett', 'തെറ്റ', 'bhul', 'ভুল', 'wrong']
 export const isCorrection = (t: string) => { const l = t.trim().toLowerCase(); return CORRECTIONS.some(w => l.startsWith(w)) }

@@ -18,3 +18,8 @@ test('every template, every lang, < 20 words', () => (['hi','ml','bn','en'] as c
   [readBack(l,3,'दादी चल नहीं सकती','मंदिर के पीछे'), rescued(l), familyFound(l,'district hospital'), familyNone(l), sectorAnswer(l,3,5,2,22), askLandmark(l), askSector(l), silencePrompt(l)]
     .forEach(s => expect(wordCount(s)).toBeLessThan(20))))
 test('ml, bn, en are translated, not copies of hi', () => (['ml','bn','en'] as const).forEach(l => [rescued, askLandmark, familyNone, silencePrompt].forEach(f => expect(f(l)).not.toBe(f('hi')))))
+test('readBack trims landmark phrase to 3 words', () => {
+  const s = readBack('hi', 3, 'दादी चल नहीं सकती', 'mandir ke peeche wala ghar')
+  expect(s).toBe("3 लोग, दादी चल नहीं सकती, mandir ke peeche। टीम को बता दिया। गलत हो तो 'गलत' बोलिए।")
+  expect(wordCount(s)).toBeLessThan(20)
+})

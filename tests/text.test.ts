@@ -14,3 +14,8 @@ test('radio cleanup', () => expect(cleanRadio('Bravo, mandir wale ghar se teen l
 test('strips copy', () => expect(cleanRadio('Copy, Alpha. School khali hai. Over').text).toBe('School khali hai'))
 test.each(['Galat, chaar log hain','galat hai','തെറ്റ്, നാല് പേർ','wrong, four','ভুল'])('%s is correction', t => expect(isCorrection(t)).toBe(true))
 test('not a correction', () => expect(isCorrection('Paani seedhi tak aa gaya')).toBe(false))
+test('mandi → market', () => { expect(matchLandmark('mandi ke paas')?.id).toBe('market'); expect(matchLandmark('sabzi mandi')?.id).toBe('market') })
+test('parseCount ignores prototype keys', () => expect(parseCount('constructor')).toBeNull())
+test.each([['३ लोग'], ['৩'], ['൩'], ['moonnu']])('%s = 3', s => expect(parseCount(s)).toBe(3))
+test.each(['thettanu', 'തെറ്റാണ്'])('%s is correction (stem)', t => expect(isCorrection(t)).toBe(true))
+test('ZWJ inside Malayalam word does not split', () => expect(matchLandmark('അമ്‍പലം')?.id).toBe('temple'))

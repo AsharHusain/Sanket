@@ -25,7 +25,7 @@ Hand this block to every implementer and reviewer.
 - Every card plays its original audio and shows the transcript and an English translation.
 - API keys (`SARVAM_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`) are read only by `server/`. They are never shipped to the client.
 - Reply templates are written in native script (Devanagari, Malayalam, Bengali) so TTS pronounces them correctly. Numbers are spoken as digits.
-- No new dependencies beyond: `react`, `react-dom`, `leaflet`, `react-leaflet`, `@types/leaflet`, `vite`, `@vitejs/plugin-react`, `typescript`, `vitest`. No schema libraries, no test-DOM libraries.
+- No new dependencies beyond: `react`, `react-dom`, `leaflet`, `react-leaflet`, `@types/leaflet`, `vite`, `@vitejs/plugin-react`, `typescript`, `vitest`, plus types-only `@types/react`, `@types/react-dom`, `@types/node`. No schema libraries, no test-DOM libraries.
 - **Fixes from the plan review, applied here** (deliberate departures from the spec):
   1. Read-back copy is `"{n} लोग, {note}, {landmark}। टीम को बता दिया। गलत हो तो 'गलत' बोलिए।"`. The spec's version was 21 words and promised a team before one was assigned.
   2. "Always repeat the people count and the landmark" applies to SOS read-backs and relay briefs only.
@@ -76,7 +76,7 @@ Three people, five branches. Each person runs `/superpowers:subagent-driven-deve
 ```
 package.json, vite.config.ts, tsconfig.json, index.html, .env.example
 data/landmarks.json      15 landmarks: id, sector, lat, lng, names{hi,ml,bn,en}, aliases[]
-data/sectors.json        { centre: [lat,lng], sectors: { "1": [[lat,lng],...], ... } }
+data/sectors.json        [{ id, polygon: [[lat,lng],...] }] — read via geo.ts SECTORS, VILLAGE_CENTRE
 data/teams.json          [{ callSign, lat, lng }] for Alpha, Bravo, Charlie
 demo/seed.json           SeedRequest[]: pre-existing requests (Sector 3 numbers)
 demo/script.json         Step[]: ordered demo steps
@@ -614,7 +614,7 @@ Fill each commented test with the `expect` calls named in its comment.
     - Mic buttons call `record`. On `onPrompt` the app speaks `silencePrompt('hi')`. On `onCallback` it dispatches a GREY report with the transcript `'(silent — callback)'`. On a Blob it calls `toReport` and dispatches.
     - `?offline=1` sets `offline`.
   - `useDemo(dispatch, waitForQuiet, offline)` walks `script.json`. For a clip step it fetches `/demo/clips/<clip>`, plays it aloud, runs `toReport(blob, channel, sender, fixture, offline)`, dispatches, and awaits `waitForQuiet()` (resolves when the outbox is empty and nothing is speaking). For an action step it waits 1.5 s, then dispatches `resolveAction(state, step)` (Task 7, `src/lib/demo.ts`).
-  - `MapView`: OSM tiles centred on the village centre at zoom 15, the 4 sector polygons (the one equal to `flashSector` gets a flash CSS animation), a `CircleMarker` per request in `TRIAGE_COLOUR`, an `L.circle` of radius `ringM`, a tooltip with the team tag and `mergeBadge`.
+  - `MapView`: OSM tiles centred on `VILLAGE_CENTRE` at zoom 15, the 4 sector polygons from `SECTORS` in geo.ts (the one equal to `flashSector` gets a flash CSS animation), a `CircleMarker` per request in `TRIAGE_COLOUR`, an `L.circle` of radius `ringM`, a tooltip with the team tag and `mergeBadge`.
   - `TopBar`: four large buttons labelled exactly `Victim SOS`, `Rescue radio`, `Family search`, `Ask Sanket`, plus `Play demo`.
 
 - [ ] **Step 1: Write the failing tests** with `react-dom/server` `renderToString` (no DOM library):
