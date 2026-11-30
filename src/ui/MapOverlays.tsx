@@ -45,6 +45,7 @@ export function MapOverlays({ state }: { state: State }) {
     <>
       <div className="tick-l" aria-hidden="true" />
       <div className="tick-r" aria-hidden="true" />
+      <div className="hud-stack">
       {r && (
         <div className="intercept hud-box">
           <div className="hud-hd">
@@ -66,6 +67,7 @@ export function MapOverlays({ state }: { state: State }) {
           </li>
         ))}
       </ul>
+      </div>
       <div className="feed" aria-live="polite">
         <div className={`feed-title tone-${h.tone}`}>{h.title}</div>
         <div className="feed-detail">

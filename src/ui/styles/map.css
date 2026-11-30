@@ -1,0 +1,70 @@
+/* Map, bracket targets and HUD overlays. */
+.map-container { position: relative; min-height: 0; height: 100%; background: var(--void); overflow: hidden; }
+.leaflet-root { position: absolute; inset: 0; background: var(--void); font-family: var(--font-ui); }
+
+/* Leaflet chrome */
+.leaflet-container a { color: var(--cyan); }
+.leaflet-control-zoom { border: 1px solid var(--edge) !important; border-radius: 0 !important; margin: 16px 28px 0 0 !important; }
+.leaflet-control-zoom a { background: #000; color: var(--white); border-bottom: 1px solid var(--edge); border-radius: 0 !important; font-family: var(--font-mono); }
+.leaflet-control-zoom a:hover { background: var(--panel-2); color: var(--cyan); }
+.leaflet-top.leaflet-right { z-index: 1100; }
+.leaflet-control-attribution { background: rgb(0 0 0 / 0.8) !important; color: var(--dim); font: 11px var(--font-mono); border: 1px solid var(--edge); border-bottom: 0; border-right: 0; }
+.leaflet-tooltip.hud-tip { background: #000; color: var(--white); border: 1px solid var(--edge); border-radius: 0; box-shadow: none; font: 12px var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+.leaflet-tooltip.hud-tip::before { display: none; }
+.leaflet-tooltip.hud-tip strong { font-family: var(--font-ui); letter-spacing: 0.12em; }
+.leaflet-tooltip.sector-label { background: transparent; border: 0; box-shadow: none; color: #6b808a; font: 600 20px var(--font-ui); letter-spacing: 0.2em; text-transform: uppercase; pointer-events: none; }
+.leaflet-tooltip.sector-label::before { display: none; }
+
+/* Frame tick rails and overlays */
+.tick-l, .tick-r { position: absolute; top: 0; bottom: 0; width: 8px; z-index: 1000; pointer-events: none; background: repeating-linear-gradient(to bottom, #3a4c55 0 1px, transparent 1px 22px); }
+.tick-l { left: 0; }
+.tick-r { right: 0; }
+.hud-stack { position: absolute; z-index: 1000; pointer-events: none; top: 16px; left: 20px; width: 330px; max-width: calc(100% - 40px); display: grid; gap: 10px; }
+.feed { position: absolute; z-index: 1000; pointer-events: none; }
+.intercept .hud-hd em { font-style: normal; color: var(--red); font-family: var(--font-mono); letter-spacing: 0; }
+.intercept-bd { padding: 10px 12px 12px; display: grid; gap: 6px; }
+.intercept .q { margin: 0; font-size: var(--step-1); font-weight: 500; }
+.intercept .en { margin: 0; font-size: var(--step--1); color: var(--dim); }
+.prior { border-top: 1px dashed var(--edge); padding-top: 8px; font: 12px var(--font-mono); color: var(--dim); text-transform: uppercase; letter-spacing: 0.04em; }
+.legend { margin: 0; padding: 10px 12px; list-style: none; display: grid; gap: 6px; font: 12px var(--font-mono); color: var(--dim); letter-spacing: 0.06em; text-transform: uppercase; }
+.legend li { display: flex; align-items: center; gap: 10px; }
+.legend svg { width: 16px; height: 16px; flex: none; }
+
+/* Feed */
+.feed { left: 20px; right: 20px; bottom: 16px; display: grid; }
+.feed-title { padding: 7px 14px; font: 600 20px var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; background: var(--cyan); color: #000; }
+.feed-title.tone-red { background: var(--redbar); color: #fff; }
+.feed-title.tone-yellow { background: var(--yellow); }
+.feed-title.tone-green { background: #1a9e5c; }
+.feed-title.tone-grey { background: var(--grey); }
+.feed-detail { background: var(--white); color: #000; padding: 5px 14px; font: 16px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.cursor { display: inline-block; width: 0.6em; height: 1em; vertical-align: -2px; background: #000; margin-left: 4px; }
+.reply { background: rgb(5 8 10 / 0.92); border: 1px solid var(--edge); border-top: 0; padding: 10px 14px 14px; }
+.reply .lab { font: 12px var(--font-mono); color: var(--dim); letter-spacing: 0.08em; text-transform: uppercase; }
+.reply p { margin: 4px 0 0; font-size: 30px; font-weight: 600; line-height: 1.3; text-wrap: pretty; }
+
+/* Pins (Leaflet divIcon) */
+.hud-pin { background: none; border: 0; }
+.pin { position: absolute; left: 0; top: 0; width: 0; height: 0; --c: #fff; color: var(--c); }
+.pin-brk { position: absolute; left: -40px; top: -40px; width: 80px; height: 80px; overflow: visible; }
+.pin .brk { fill: none; stroke: var(--c); stroke-width: 4; }
+.pin .dash { fill: none; stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 5 7; opacity: 0.7; }
+.pin-tag { position: absolute; left: 48px; top: -17px; white-space: nowrap; padding: 6px 10px; background: #000; border: 1.5px solid var(--c); font: 15px/1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.pin-range { position: absolute; left: -90px; top: -90px; width: 180px; height: 180px; overflow: visible; }
+.pin-range circle { fill: none; stroke: var(--red); stroke-width: 2.5; }
+.pin-range path { fill: var(--red); }
+
+/* Motion: finite, and only when the user has not asked for less. */
+@media (prefers-reduced-motion: no-preference) {
+  .cursor { animation: blink 1s steps(1) 4; }
+  .pin-range { animation: lock 0.9s ease-out 1; }
+  .sector-flash { animation: sector-pulse 1.2s ease-in-out 3; }
+}
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes lock { from { transform: scale(1.6); opacity: 0; } }
+@keyframes sector-pulse { 50% { fill-opacity: 0.4; stroke-opacity: 0.5; } }
+
+@media (max-width: 1100px) {
+  .legend { display: none; }
+  .reply p { font-size: 22px; }
+}
