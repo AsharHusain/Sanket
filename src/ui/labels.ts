@@ -43,12 +43,13 @@ export function mergeBadge(r: Request, reports: Report[]): string | null {
   const langNames: string[] = []
   for (const id of r.reportIds) {
     const rep = reports.find(x => x.id === id)
-    if (!rep) continue
-    const name = LANG_NAME[rep.x.language ?? 'hi']
+    if (!rep?.x.language) continue
+    const name = LANG_NAME[rep.x.language]
     if (!seen.has(name)) {
       seen.add(name)
       langNames.push(name)
     }
   }
-  return langNames.length ? `${r.reportIds.length} reports, ${langNames.join(' + ')}` : `${r.reportIds.length} reports`
+  const langText = langNames.length ? langNames.join(' + ') : 'Unknown'
+  return `${r.reportIds.length} reports, ${langText}`
 }

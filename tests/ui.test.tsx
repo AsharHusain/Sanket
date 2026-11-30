@@ -10,6 +10,8 @@ import { MapView } from '../src/ui/MapView'
 import { RightPanel } from '../src/ui/RightPanel'
 import { TopBar } from '../src/ui/TopBar'
 import { Card } from '../src/ui/Card'
+import { fetchClip } from '../src/ui/useDemo'
+import { rep } from './helpers'
 
 vi.mock('react-leaflet', () => {
   const passthrough =
@@ -151,4 +153,50 @@ test('map view remounts flashing sector polygon with sector-flash class', () => 
     { key: '3-true', className: 'sector-flash' },
     { key: '4-false', className: '' },
   ])
+})
+
+test('language null displays Unknown in Card, RightPanel, and mergeBadge', () => {
+  const rNull = rep('victim', { language: null, triage: 'GREY', confidence: 0 }, { transcript: '(silent — callback)' })
+  const rHi = rep('victim', { language: 'hi' }, { transcript: 'madad chahiye' })
+  const rNullTwo = rep('victim', { language: null, triage: 'GREY', confidence: 0 }, { transcript: '(unintelligible)' })
+
+  const reqOnlyNull = { ...S.requests[0], triage: 'GREY' as const, reportIds: [rNull.id, rNullTwo.id] }
+  const reqMixed = { ...S.requests[0], reportIds: [rHi.id, rNull.id] }
+  expect(mergeBadge(reqOnlyNull, [rNull, rNullTwo])).toBe('2 reports, Unknown')
+  expect(mergeBadge(reqMixed, [rHi, rNull])).toBe('2 reports, Hindi')
+
+  const nullState: State = {
+    ...S,
+    reports: [rNull],
+    requests: [{ ...S.requests[0], triage: 'GREY', reportIds: [rNull.id] }],
+  }
+  const cardHtml = renderToString(<Card request={nullState.requests[0]} state={nullState} dispatch={() => {}} />)
+  expect(cardHtml).toContain('Unknown')
+  expect(cardHtml).not.toContain('Hindi')
+
+  const panelHtml = renderToString(<RightPanel state={nullState} dispatch={() => {}} />)
+  expect(panelHtml).toContain('Unknown')
+  expect(panelHtml).not.toContain('Hindi')
+})
+
+test('fetchClip rejects 200 text/html SPA fallback responses and accepts audio', async () => {
+  const origFetch = globalThis.fetch
+  try {
+    globalThis.fetch = vi.fn(async (url: string | URL | Request) => {
+      if (String(url).includes('missing')) {
+        return new Response('<html></html>', { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } })
+      }
+      return new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { 'content-type': 'audio/wav' } })
+    }) as typeof fetch
+
+    const htmlRes = await fetchClip('/demo/clips/missing.wav')
+    expect(htmlRes.hasClip).toBe(false)
+    expect(htmlRes.blob.size).toBe(0)
+
+    const wavRes = await fetchClip('/demo/clips/01-victim.wav')
+    expect(wavRes.hasClip).toBe(true)
+    expect(wavRes.blob.size).toBe(3)
+  } finally {
+    globalThis.fetch = origFetch
+  }
 })

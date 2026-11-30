@@ -23,6 +23,22 @@ async function playAudioBlob(blob: Blob): Promise<void> {
 }
 
 /**
+ * Fetches an audio clip, rejecting non-OK or HTML SPA fallback responses.
+ */
+export async function fetchClip(url: string): Promise<{ blob: Blob; hasClip: boolean }> {
+  try {
+    const res = await fetch(url)
+    const ct = res.headers.get('content-type') ?? ''
+    if (res.ok && !ct.toLowerCase().includes('text/html')) {
+      return { blob: await res.blob(), hasClip: true }
+    }
+  } catch {
+    // Fall back to empty wav blob when clips are absent
+  }
+  return { blob: new Blob([], { type: 'audio/wav' }), hasClip: false }
+}
+
+/**
  * Drives the scripted Play demo sequence step-by-step against live app state.
  */
 export function useDemo(
@@ -43,17 +59,7 @@ export function useDemo(
     try {
       for (const step of script as Step[]) {
         if ('clip' in step) {
-          let blob = new Blob([], { type: 'audio/wav' })
-          let hasClip = false
-          try {
-            const res = await fetch(`/demo/clips/${step.clip}`)
-            if (res.ok) {
-              blob = await res.blob()
-              hasClip = true
-            }
-          } catch {
-            // Fall back to empty wav blob when clips are absent
-          }
+          const { blob, hasClip } = await fetchClip(`/demo/clips/${step.clip}`)
           if (hasClip) await playAudioBlob(blob)
           const report = await toReport(blob, step.channel, step.sender, step.fixture, offline)
           dispatch({ type: 'report', report })

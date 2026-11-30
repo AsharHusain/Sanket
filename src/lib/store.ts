@@ -177,7 +177,7 @@ function handleFamily(s: State, report: Report): State {
 export function reduce(s: State, a: Action): State {
   if (a.type === 'drainOutbox') return { ...s, spoken: [...s.spoken, ...s.outbox], outbox: [] }
   if (a.type === 'report') {
-    if (a.report.channel === 'victim' || a.report.channel === 'radio') return ingest(s, a.report)
+    if (a.report.channel === 'victim' || a.report.channel === 'radio' || isGrey(a.report)) return ingest(s, a.report)
     if (a.report.channel === 'ask') return handleAsk(s, a.report)
     if (a.report.channel === 'family') return handleFamily(s, a.report)
   }

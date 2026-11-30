@@ -39,7 +39,7 @@ export function RightPanel({ state, dispatch }: RightPanelProps) {
               <div className="feed-meta">
                 <strong>{report.channel}</strong>
                 <span>{report.sender}</span>
-                <span>{LANG_NAME[report.x.language ?? 'hi']}</span>
+                <span>{report.x.language ? LANG_NAME[report.x.language] : 'Unknown'}</span>
               </div>
               <p className="feed-transcript">{report.transcript}</p>
               {report.x.english && <p className="feed-english">{report.x.english}</p>}

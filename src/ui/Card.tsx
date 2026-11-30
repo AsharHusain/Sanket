@@ -59,7 +59,7 @@ export function Card({ request, state, dispatch }: CardProps) {
               <div className="report-meta">
                 <span>{rep.channel}</span>
                 <span>{rep.sender}</span>
-                <span>{LANG_NAME[rep.x.language ?? 'hi']}</span>
+                <span>{rep.x.language ? LANG_NAME[rep.x.language] : 'Unknown'}</span>
               </div>
               <p className="report-transcript">{rep.transcript}</p>
               {rep.x.english && <p className="report-english">{rep.x.english}</p>}

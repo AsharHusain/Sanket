@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import seed from '../demo/seed.json'
-import { speak, toReport } from './lib/pipeline'
+import { createUploader, speak, toReport } from './lib/pipeline'
 import { record } from './lib/recorder'
 import { silencePrompt } from './lib/replies'
 import { initialState, reduce } from './lib/store'
+import { isCorrection } from './lib/text'
 import type { Channel, Report, SeedRequest } from './lib/types'
 import { MapView } from './ui/MapView'
 import { RightPanel } from './ui/RightPanel'
@@ -57,8 +58,45 @@ export default function App() {
   const outboxLenRef = useRef(state.outbox.length)
   const outboxRef = useRef(state.outbox)
   const senderSeqRef = useRef(0)
+  const lastVictimSenderRef = useRef<string | null>(null)
+  const uploaderRef = useRef<ReturnType<typeof createUploader> | null>(null)
   outboxLenRef.current = state.outbox.length
   outboxRef.current = state.outbox
+
+  const isGreyReport = (r: Report) => r.x.confidence < 0.6 || !r.transcript.trim() || r.x.triage === 'GREY'
+
+  const dispatchReport = useCallback((report: Report) => {
+    let nextReport = report
+    if (report.channel === 'victim') {
+      const grey = isGreyReport(report)
+      if (isCorrection(report.transcript) && lastVictimSenderRef.current) {
+        nextReport = { ...report, sender: lastVictimSenderRef.current }
+      } else if (!grey && !isCorrection(report.transcript)) {
+        lastVictimSenderRef.current = report.sender
+      }
+    }
+    dispatch({ type: 'report', report: nextReport })
+  }, [])
+
+  useEffect(() => () => ttsAbortRef.current?.abort(), [])
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || uploaderRef.current) return
+    uploaderRef.current = createUploader(async (blob, channel) => {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        throw new TypeError('offline')
+      }
+      const sender = `${channel}-${++senderSeqRef.current}`
+      const report = await toReport(blob, channel, sender, undefined, false)
+      if (isGreyReport(report) && typeof navigator !== 'undefined' && !navigator.onLine) {
+        if (report.audioUrl && typeof URL.revokeObjectURL === 'function') {
+          URL.revokeObjectURL(report.audioUrl)
+        }
+        throw new TypeError('offline')
+      }
+      dispatchReport(report)
+    }, window)
+  }, [dispatchReport])
 
   const flushQuiet = useCallback(() => {
     if (outboxLenRef.current === 0 && !speakingRef.current && quietResolversRef.current.length > 0) {
@@ -111,31 +149,37 @@ export default function App() {
   const handleMic = useCallback(async (channel: Channel) => {
     if (activeChannel !== null || demo.running) return
     setActiveChannel(channel)
-    const sender = `${channel}-${++senderSeqRef.current}`
     try {
       const blob = await record({
         onSpeech: () => {
           ttsAbortRef.current?.abort()
         },
         onPrompt: () => {
+          ttsAbortRef.current?.abort()
           const controller = new AbortController()
           ttsAbortRef.current = controller
           void speak({ to: 'mic', lang: 'hi', text: silencePrompt('hi') }, controller.signal).catch(() => {})
         },
         onCallback: () => {
+          const sender = `${channel}-${++senderSeqRef.current}`
           dispatch({ type: 'report', report: makeCallbackReport(channel, sender) })
         },
       })
       if (blob) {
-        const report = await toReport(blob, channel, sender, undefined, offline)
-        dispatch({ type: 'report', report })
+        if (!offline && uploaderRef.current) {
+          await uploaderRef.current.upload(blob, channel)
+        } else {
+          const sender = `${channel}-${++senderSeqRef.current}`
+          const report = await toReport(blob, channel, sender, undefined, offline)
+          dispatchReport(report)
+        }
       }
     } catch {
       // Ignore microphone permission or device errors cleanly
     } finally {
       setActiveChannel(null)
     }
-  }, [activeChannel, demo.running, offline])
+  }, [activeChannel, demo.running, dispatchReport, offline])
 
   return (
     <div className="app-shell">
